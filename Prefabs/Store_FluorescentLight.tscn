@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://Scripts/StoreFluorescentLight.cs" id="1_script"]
 [ext_resource type="Material" uid="uid://gfiufhmghujx" path="res://Materials/fluorescent_light.tres" id="1_light"]
 [ext_resource type="Material" path="res://Materials/hvac_metal.tres" id="2_metal"]
 
@@ -16,6 +17,7 @@ add_uv2 = true
 size = Vector3(0.35, 0.04, 4.95)
 
 [node name="Store_FluorescentLight" type="Node3D"]
+script = ExtResource("1_script")
 
 [node name="Housing" type="MeshInstance3D" parent="."]
 gi_mode = 1

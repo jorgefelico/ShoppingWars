@@ -2,12 +2,13 @@
 
 [ext_resource type="Material" path="res://Materials/shelf_metal.tres" id="1_metal"]
 [ext_resource type="Material" path="res://Materials/refrigerator_glass.tres" id="2_glass"]
+[ext_resource type="Texture2D" uid="uid://dc5e8pin0lbvl" path="res://Textures/particles/smoke_04.png" id="3_smoke"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_Deli_Base"]
 material = ExtResource("1_metal")
 lightmap_size_hint = Vector2i(94, 24)
 add_uv2 = true
-size = Vector3(10.0, 1.15, 1.4)
+size = Vector3(10, 1.15, 1.4)
 
 [sub_resource type="BoxMesh" id="BoxMesh_Deli_Glass"]
 material = ExtResource("2_glass")
@@ -16,7 +17,55 @@ add_uv2 = true
 size = Vector3(9.8, 0.7, 0.9)
 
 [sub_resource type="BoxShape3D" id="BoxShape_Deli"]
-size = Vector3(10.0, 1.85, 1.4)
+size = Vector3(10, 1.85, 1.4)
+
+[sub_resource type="QuadMesh" id="QuadMesh_Steam"]
+size = Vector2(0.65, 0.65)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_Steam"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_color = Color(1, 0.95, 0.88, 0.14)
+albedo_texture = ExtResource("3_smoke")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+proximity_fade_enabled = true
+proximity_fade_distance = 0.25
+
+[sub_resource type="Gradient" id="Gradient_Steam"]
+offsets = PackedFloat32Array(0, 0.25, 0.75, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_Steam"]
+gradient = SubResource("Gradient_Steam")
+
+[sub_resource type="Curve" id="Curve_Steam"]
+_data = [Vector2(0, 0.35), 0.0, 1.2, 0, 0, Vector2(1, 1), 0.2, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_Steam"]
+curve = SubResource("Curve_Steam")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_Steam"]
+emission_shape = 3
+emission_box_extents = Vector3(4.5, 0.04, 0.35)
+direction = Vector3(0, 1, 0)
+spread = 30.0
+initial_velocity_min = 0.8
+initial_velocity_max = 1.8
+angular_velocity_min = -25.0
+angular_velocity_max = 25.0
+gravity = Vector3(0, 0.35, 0)
+scale_curve = SubResource("CurveTexture_Steam")
+color_ramp = SubResource("GradientTexture1D_Steam")
+turbulence_enabled = true
+turbulence_noise_strength = 0.65
+turbulence_noise_scale = 2.0
+turbulence_noise_speed = Vector3(0.35, 0.55, 0.35)
 
 [node name="DeliServiceCounter" type="StaticBody3D"]
 
@@ -26,10 +75,22 @@ gi_mode = 1
 mesh = SubResource("BoxMesh_Deli_Base")
 
 [node name="GlassDisplay" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.50, 0.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.15)
 gi_mode = 1
 mesh = SubResource("BoxMesh_Deli_Glass")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, 0)
 shape = SubResource("BoxShape_Deli")
+
+[node name="WarmSteam" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0.15)
+visibility_range_end = 32.0
+visibility_range_end_margin = 5.0
+visibility_range_fade_mode = 1
+material_override = SubResource("StandardMaterial3D_Steam")
+amount = 18
+lifetime = 3.0
+preprocess = 2.0
+process_material = SubResource("ParticleProcessMaterial_Steam")
+draw_pass_1 = SubResource("QuadMesh_Steam")

@@ -3,11 +3,12 @@ using System;
 
 public partial class FlickeringLight : Node3D
 {
-    [Export] public float BaseLightEnergy = 3.5f;
-    [Export] public float BaseEmissionEnergy = 3.0f;
+    [Export] public float BaseLightEnergy = 2.4f;
+    [Export] public float BaseEmissionEnergy = 2.8f;
 
     [Export] public float MinFlickerInterval = 2.0f;
     [Export] public float MaxFlickerInterval = 6.0f;
+    [Export] public GpuParticles3D Sparks;
 
     private OmniLight3D _light;
     private MeshInstance3D _tubeMesh;
@@ -24,6 +25,7 @@ public partial class FlickeringLight : Node3D
 
         _light = GetNodeOrNull<OmniLight3D>("OmniLight3D");
         _tubeMesh = GetNodeOrNull<MeshInstance3D>("Tube");
+        if (Sparks == null) Sparks = GetNodeOrNull<GpuParticles3D>("Sparks");
 
         // Duplicate the tube material so only this light instance changes emission
         if (_tubeMesh != null)
@@ -81,6 +83,10 @@ public partial class FlickeringLight : Node3D
             await ToSignal(GetTree().CreateTimer(GD.RandRange(0.03f, 0.09f)), SceneTreeTimer.SignalName.Timeout);
 
             SetBrightness((float)GD.RandRange(0.8f, 1.2f)); // Flare
+            if (i == 0 || GD.Randf() < 0.45f)
+            {
+                Sparks?.Restart();
+            }
             await ToSignal(GetTree().CreateTimer(GD.RandRange(0.04f, 0.12f)), SceneTreeTimer.SignalName.Timeout);
         }
 

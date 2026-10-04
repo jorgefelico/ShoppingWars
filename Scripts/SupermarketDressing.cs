@@ -570,8 +570,8 @@ public partial class SupermarketDressing : Node
         {
             Name = "EntranceSunlightShaft",
             LightColor = new Color(1.0f, 0.92f, 0.78f), // Warm golden morning sunlight
-            LightEnergy = 4.8f,
-            LightVolumetricFogEnergy = 3.6f, // Dramatic visible god rays cutting through aisle mist
+            LightEnergy = 2.8f,
+            LightVolumetricFogEnergy = 1.0f, // Subtle morning god ray through entrance glass
             SpotRange = 55.0f,
             SpotAngle = 65.0f,
             SpotAttenuation = 1.05f,

@@ -1210,6 +1210,23 @@ public partial class PlayerController : CharacterBody3D, IDamageable
         }
         MoveAndSlide();
 
+        // Push dynamic physics bodies (e.g. dropped products on the floor, physics props)
+        for (int i = 0; i < GetSlideCollisionCount(); i++)
+        {
+            KinematicCollision3D col = GetSlideCollision(i);
+            if (col.GetCollider() is RigidBody3D rb && !rb.Freeze)
+            {
+                Vector3 pushDir = -col.GetNormal();
+                pushDir.Y = 0;
+                if (pushDir.LengthSquared() > 0.001f)
+                {
+                    pushDir = pushDir.Normalized();
+                    float pushForce = Mathf.Clamp(Velocity.Length() * 2.0f, 2.0f, 15.0f);
+                    rb.ApplyImpulse(pushDir * pushForce, col.GetPosition() - rb.GlobalPosition);
+                }
+            }
+        }
+
         if (AnimTree != null)
         {
             float targetBlend = 0.0f;

@@ -14,6 +14,7 @@ public class SprinklerAmbientEvent : AmbientEventBase
         // Reduce floor friction to 25% for slippery sliding physics!
         PlayerController.SetGlobalFrictionModifier(0.25f);
         manager.SetVolumetricFog(true, 0.04f, new Color(0.8f, 0.9f, 1.0f));
+        AmbientAtmosphere.Instance?.SetSprinklersActive(true);
         GD.Print("[AmbientEvent] Sprinkler Malfunction started - slippery floors!");
     }
 
@@ -21,6 +22,7 @@ public class SprinklerAmbientEvent : AmbientEventBase
     {
         PlayerController.SetGlobalFrictionModifier(1.0f);
         manager.SetVolumetricFog(false, 0f, Colors.White);
+        AmbientAtmosphere.Instance?.SetSprinklersActive(false);
         GD.Print("[AmbientEvent] Sprinklers shut off. Floors dried up!");
     }
 }

@@ -199,8 +199,8 @@ mesh = SubResource("CylMesh_CorralRail")
 [node name="EntranceSunlightShaft" type="SpotLight3D" parent="." groups=["StoreLights"]]
 transform = Transform3D(-1, 0, 0, 0, 0.882948, 0.469472, 0, 0.469472, -0.882948, 0, 6.4, 0.2)
 light_color = Color(1, 0.92, 0.78, 1)
-light_energy = 4.8
-light_volumetric_fog_energy = 3.6
+light_energy = 2.8
+light_volumetric_fog_energy = 1.0
 light_bake_mode = 1
 shadow_enabled = true
 shadow_bias = 0.06

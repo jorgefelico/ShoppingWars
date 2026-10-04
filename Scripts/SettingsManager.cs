@@ -52,7 +52,10 @@ public static class SettingsManager
     public static QualityLevel CurrentSsao { get; private set; } = QualityLevel.Low;
     public static QualityLevel CurrentSsil { get; private set; } = QualityLevel.Off;
     public static QualityLevel CurrentSsr { get; private set; } = QualityLevel.Medium;
-    public static QualityLevel CurrentVolumetricFog { get; private set; } = QualityLevel.Low;
+    public static QualityLevel CurrentVolumetricFog { get; private set; } = QualityLevel.Off;
+    public static QualityLevel CurrentParticlesQuality { get; private set; } = QualityLevel.High;
+
+    public static event System.Action GraphicsSettingsChanged;
 
     private static bool _isInitialized = false;
 
@@ -222,6 +225,7 @@ public static class SettingsManager
                 CurrentSsil = QualityLevel.Off;
                 CurrentSsr = QualityLevel.Low;
                 CurrentVolumetricFog = QualityLevel.Off;
+                CurrentParticlesQuality = QualityLevel.Low;
                 break;
             case GraphicsPreset.Medium:
                 CurrentAntiAliasing = AntiAliasingMode.Taa;
@@ -229,7 +233,8 @@ public static class SettingsManager
                 CurrentSsao = QualityLevel.Medium;
                 CurrentSsil = QualityLevel.Low;
                 CurrentSsr = QualityLevel.Medium;
-                CurrentVolumetricFog = QualityLevel.Medium;
+                CurrentVolumetricFog = QualityLevel.Off;
+                CurrentParticlesQuality = QualityLevel.Medium;
                 break;
             case GraphicsPreset.High:
                 CurrentAntiAliasing = AntiAliasingMode.TaaAndSmaa;
@@ -237,7 +242,8 @@ public static class SettingsManager
                 CurrentSsao = QualityLevel.High;
                 CurrentSsil = QualityLevel.Medium;
                 CurrentSsr = QualityLevel.High;
-                CurrentVolumetricFog = QualityLevel.High;
+                CurrentVolumetricFog = QualityLevel.Low;
+                CurrentParticlesQuality = QualityLevel.High;
                 break;
             case GraphicsPreset.Ultra:
                 CurrentAntiAliasing = AntiAliasingMode.TaaAndSmaa;
@@ -245,7 +251,8 @@ public static class SettingsManager
                 CurrentSsao = QualityLevel.High;
                 CurrentSsil = QualityLevel.High;
                 CurrentSsr = QualityLevel.High;
-                CurrentVolumetricFog = QualityLevel.High;
+                CurrentVolumetricFog = QualityLevel.Medium;
+                CurrentParticlesQuality = QualityLevel.High;
                 break;
         }
 
@@ -467,25 +474,25 @@ public static class SettingsManager
         // Ambient Fill Lighting - Soft architectural ambient bounce
         env.AmbientLightSource = Environment.AmbientSource.Color;
         env.AmbientLightColor = new Color(0.12f, 0.13f, 0.16f, 1.0f);
-        env.AmbientLightEnergy = 0.40f;
+        env.AmbientLightEnergy = 0.20f;
         env.AmbientLightSkyContribution = 0.0f;
 
         // Tonemapping & Glow - ACES tonemapping and non-clipping Screen bloom
         env.TonemapMode = Environment.ToneMapper.Aces;
-        env.TonemapExposure = 1.25f;
+        env.TonemapExposure = 1.0f;
         env.TonemapWhite = 4.0f;
         env.GlowEnabled = true;
         env.GlowBlendMode = Environment.GlowBlendModeEnum.Screen;
-        env.SetGlowLevel(1, 0.4f);
-        env.SetGlowLevel(2, 0.7f);
+        env.SetGlowLevel(1, 0.3f);
+        env.SetGlowLevel(2, 0.5f);
         env.SetGlowLevel(3, 1.0f);
-        env.SetGlowLevel(4, 0.7f);
-        env.SetGlowLevel(5, 0.4f);
-        env.SetGlowLevel(6, 0.2f);
-        env.GlowIntensity = 0.55f;
-        env.GlowBloom = 0.12f;
+        env.SetGlowLevel(4, 0.5f);
+        env.SetGlowLevel(5, 0.25f);
+        env.SetGlowLevel(6, 0.1f);
+        env.GlowIntensity = 0.45f;
+        env.GlowBloom = 0.03f;
         env.GlowHdrScale = 1.8f;
-        env.GlowHdrLuminanceCap = 14.0f;
+        env.GlowHdrLuminanceCap = 12.0f;
 
         // SSAO (Screen Space Ambient Occlusion)
         switch (CurrentSsao)
@@ -577,7 +584,14 @@ public static class SettingsManager
                 break;
         }
 
-        // Volumetric Fog
+        // Volumetric Fog: Clean retail air without milky haze, zero emission and zero ambient inject
+        env.VolumetricFogAlbedo = new Color(0.78f, 0.82f, 0.88f, 1.0f);
+        env.VolumetricFogEmission = Colors.Black;
+        env.VolumetricFogEmissionEnergy = 0.0f;
+        env.VolumetricFogAmbientInject = 0.0f;
+        env.VolumetricFogAnisotropy = 0.3f;
+        env.VolumetricFogLength = 64.0f;
+
         switch (CurrentVolumetricFog)
         {
             case QualityLevel.Off:
@@ -585,17 +599,19 @@ public static class SettingsManager
                 break;
             case QualityLevel.Low:
                 env.VolumetricFogEnabled = true;
-                env.VolumetricFogDensity = 0.0016f;
+                env.VolumetricFogDensity = 0.0002f;
                 break;
             case QualityLevel.Medium:
                 env.VolumetricFogEnabled = true;
-                env.VolumetricFogDensity = 0.0022f;
+                env.VolumetricFogDensity = 0.0004f;
                 break;
             case QualityLevel.High:
                 env.VolumetricFogEnabled = true;
-                env.VolumetricFogDensity = 0.0028f;
+                env.VolumetricFogDensity = 0.0007f;
                 break;
         }
+        
+        GraphicsSettingsChanged?.Invoke();
     }
 
     public static void SaveSettings()
@@ -615,6 +631,7 @@ public static class SettingsManager
         config.SetValue("Graphics", "Ssil", (int)CurrentSsil);
         config.SetValue("Graphics", "Ssr", (int)CurrentSsr);
         config.SetValue("Graphics", "VolumetricFog", (int)CurrentVolumetricFog);
+        config.SetValue("Graphics", "ParticlesQuality", (int)CurrentParticlesQuality);
         config.Save(SettingsFilePath);
     }
 
@@ -639,5 +656,6 @@ public static class SettingsManager
         CurrentSsil = (QualityLevel)Mathf.Clamp((int)config.GetValue("Graphics", "Ssil", (int)QualityLevel.Off), 0, (int)QualityLevel.High);
         CurrentSsr = (QualityLevel)Mathf.Clamp((int)config.GetValue("Graphics", "Ssr", (int)QualityLevel.Medium), 0, (int)QualityLevel.High);
         CurrentVolumetricFog = (QualityLevel)Mathf.Clamp((int)config.GetValue("Graphics", "VolumetricFog", (int)QualityLevel.Low), 0, (int)QualityLevel.High);
+        CurrentParticlesQuality = (QualityLevel)Mathf.Clamp((int)config.GetValue("Graphics", "ParticlesQuality", (int)QualityLevel.High), 0, (int)QualityLevel.High);
     }
 }

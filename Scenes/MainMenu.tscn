@@ -41,28 +41,28 @@ subdivide_width = 4
 subdivide_depth = 4
 
 [sub_resource type="BoxMesh" id="BoxMesh_7v4os"]
-lightmap_size_hint = Vector2i(80, 231)
+lightmap_size_hint = Vector2i(80, 176)
 material = ExtResource("4_koqhg")
 add_uv2 = true
-size = Vector3(15, 15, 0.2)
+size = Vector3(15, 9.5, 0.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_l8b7g"]
-lightmap_size_hint = Vector2i(80, 231)
+lightmap_size_hint = Vector2i(80, 176)
 material = ExtResource("4_koqhg")
 add_uv2 = true
-size = Vector3(15, 15, 0.2)
+size = Vector3(15, 9.5, 0.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_7467j"]
-lightmap_size_hint = Vector2i(80, 231)
+lightmap_size_hint = Vector2i(80, 176)
 material = ExtResource("4_koqhg")
 add_uv2 = true
-size = Vector3(15, 15, 0.2)
+size = Vector3(15, 9.5, 0.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_pjscj"]
-lightmap_size_hint = Vector2i(80, 231)
+lightmap_size_hint = Vector2i(80, 176)
 material = ExtResource("4_koqhg")
 add_uv2 = true
-size = Vector3(15, 15, 0.2)
+size = Vector3(15, 9.5, 0.2)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dysc7"]
 albedo_color = Color(0.16206557, 0.1620656, 0.16206557, 1)
@@ -187,19 +187,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05657959, 0, 0.20257568)
 mesh = SubResource("BoxMesh_y1t4u")
 
 [node name="MeshInstance3D2" type="MeshInstance3D" parent="Node3D" unique_id=176135444]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.659226, 7.2312145, -4.762)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.659226, 4.4667797, -4.762)
 mesh = SubResource("BoxMesh_7v4os")
 
 [node name="MeshInstance3D3" type="MeshInstance3D" parent="Node3D" unique_id=1441900940]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.851, 7.2312145, -0.023)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.851, 4.565443, -0.023)
 mesh = SubResource("BoxMesh_l8b7g")
 
 [node name="MeshInstance3D5" type="MeshInstance3D" parent="Node3D" unique_id=1752146380]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.352046, 7.2312145, 4.889134)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.352046, 4.4798107, 4.889134)
 mesh = SubResource("BoxMesh_7467j")
 
 [node name="MeshInstance3D4" type="MeshInstance3D" parent="Node3D" unique_id=586097790]
-transform = Transform3D(1.3113416e-07, 0, -1, 0, 1, 0, 1, 0, 1.3113416e-07, 5.1318827, 7.2312145, -0.023)
+transform = Transform3D(1.3113416e-07, 0, -1, 0, 1, 0, 1, 0, 1.3113416e-07, 5.1318827, 4.4260387, -0.023)
 mesh = SubResource("BoxMesh_pjscj")
 
 [node name="ProduceTable" parent="Node3D" unique_id=744087409 instance=ExtResource("4_df05h")]

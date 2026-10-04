@@ -3,8 +3,8 @@ using System;
 
 public partial class StoreFluorescentLight : Node3D
 {
-    [Export] public float OnLightEnergy = 3.5f;
-    [Export] public float OnEmissionEnergy = 3.0f;
+    [Export] public float OnLightEnergy = 2.4f;
+    [Export] public float OnEmissionEnergy = 2.8f;
 
     private OmniLight3D _light;
     private MeshInstance3D _tubeMesh;

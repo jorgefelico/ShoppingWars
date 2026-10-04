@@ -5,9 +5,8 @@
 [ext_resource type="Texture2D" uid="uid://dbhlfgnks88l4" path="res://Textures/supermarket_terrazzo_tiles_rough_2k.jpg" id="3_rough"]
 
 [resource]
-albedo_color = Color(0.92, 0.93, 0.95, 1)
+albedo_color = Color(0.76, 0.78, 0.8, 1)
 albedo_texture = ExtResource("1_diff")
-metallic = 0.0
 metallic_specular = 0.7
 roughness = 0.35
 roughness_texture = ExtResource("3_rough")

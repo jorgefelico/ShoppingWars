@@ -1,0 +1,164 @@
+[gd_scene format=3 uid="uid://ambient_atmosphere_sys"]
+
+[ext_resource type="Script" path="res://Scripts/AmbientAtmosphere.cs" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dufnh2sv514mf" path="res://Textures/particles/circle_05.png" id="2_circle"]
+[ext_resource type="Texture2D" uid="uid://bd7bsxf3ddihe" path="res://Textures/particles/trace_01.png" id="3_trace"]
+[ext_resource type="Texture2D" uid="uid://dc5e8pin0lbvl" path="res://Textures/particles/smoke_04.png" id="4_smoke"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_Mote"]
+size = Vector2(0.08, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_Mote"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_color = Color(1, 0.95, 0.85, 0.35)
+albedo_texture = ExtResource("2_circle")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="Gradient" id="Gradient_Mote"]
+offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.9, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_Mote"]
+gradient = SubResource("Gradient_Mote")
+use_hdr = true
+
+[sub_resource type="Curve" id="Curve_Mote"]
+_data = [Vector2(0, 0.2), 0.0, 1.5, 0, 0, Vector2(0.5, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.3), -1.2, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_Mote"]
+curve = SubResource("Curve_Mote")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_Mote"]
+emission_shape = 3
+emission_box_extents = Vector3(24, 4.5, 24)
+direction = Vector3(0.35, 0.25, 0.2)
+spread = 90.0
+initial_velocity_min = 0.6
+initial_velocity_max = 1.6
+angular_velocity_min = -35.0
+angular_velocity_max = 35.0
+gravity = Vector3(0.08, 0.16, 0.06)
+scale_min = 0.6
+scale_max = 1.4
+scale_curve = SubResource("CurveTexture_Mote")
+color_ramp = SubResource("GradientTexture1D_Mote")
+turbulence_enabled = true
+turbulence_noise_strength = 0.75
+turbulence_noise_scale = 3.5
+turbulence_noise_speed = Vector3(0.35, 0.45, 0.35)
+turbulence_noise_speed_random = 0.5
+turbulence_influence_min = 0.12
+turbulence_influence_max = 0.3
+
+[sub_resource type="QuadMesh" id="QuadMesh_Droplet"]
+size = Vector2(0.04, 0.32)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_Droplet"]
+transparency = 1
+blend_mode = 0
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_color = Color(0.85, 0.94, 1, 0.45)
+albedo_texture = ExtResource("3_trace")
+billboard_mode = 2
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="Gradient" id="Gradient_Droplet"]
+offsets = PackedFloat32Array(0, 0.1, 0.9, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.8, 1, 1, 1, 0.7, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_Droplet"]
+gradient = SubResource("Gradient_Droplet")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_Droplet"]
+emission_shape = 3
+emission_box_extents = Vector3(25, 0.2, 25)
+direction = Vector3(0, -1, 0)
+spread = 8.0
+initial_velocity_min = 14.0
+initial_velocity_max = 18.0
+gravity = Vector3(0, -9.8, 0)
+color_ramp = SubResource("GradientTexture1D_Droplet")
+
+[sub_resource type="QuadMesh" id="QuadMesh_Mist"]
+size = Vector2(0.9, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_Mist"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_color = Color(0.9, 0.96, 1, 0.18)
+albedo_texture = ExtResource("4_smoke")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+proximity_fade_enabled = true
+proximity_fade_distance = 0.3
+
+[sub_resource type="Gradient" id="Gradient_Mist"]
+offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.7, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_Mist"]
+gradient = SubResource("Gradient_Mist")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_Mist"]
+emission_shape = 3
+emission_box_extents = Vector3(25, 0.05, 25)
+direction = Vector3(0, 1, 0)
+spread = 90.0
+initial_velocity_min = 0.2
+initial_velocity_max = 0.6
+gravity = Vector3(0, -0.05, 0)
+color_ramp = SubResource("GradientTexture1D_Mist")
+
+[node name="AmbientAtmosphere" type="Node3D" node_paths=PackedStringArray("DustMotes", "CeilingSprinklers", "SprinklerMist")]
+script = ExtResource("1_script")
+DustMotes = NodePath("DustMotes")
+CeilingSprinklers = NodePath("CeilingSprinklers")
+SprinklerMist = NodePath("SprinklerMist")
+
+[node name="DustMotes" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
+material_override = SubResource("StandardMaterial3D_Mote")
+amount = 240
+lifetime = 8.0
+preprocess = 6.0
+local_coords = false
+process_material = SubResource("ParticleProcessMaterial_Mote")
+draw_pass_1 = SubResource("QuadMesh_Mote")
+
+[node name="CeilingSprinklers" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13, 0)
+visible = false
+material_override = SubResource("StandardMaterial3D_Droplet")
+emitting = false
+amount = 380
+lifetime = 0.85
+local_coords = false
+process_material = SubResource("ParticleProcessMaterial_Droplet")
+draw_pass_1 = SubResource("QuadMesh_Droplet")
+
+[node name="SprinklerMist" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+visible = false
+material_override = SubResource("StandardMaterial3D_Mist")
+emitting = false
+amount = 50
+lifetime = 1.4
+local_coords = false
+process_material = SubResource("ParticleProcessMaterial_Mist")
+draw_pass_1 = SubResource("QuadMesh_Mist")

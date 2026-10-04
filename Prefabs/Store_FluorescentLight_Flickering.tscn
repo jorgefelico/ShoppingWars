@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://Scripts/FlickeringLight.cs" id="1_script"]
 [ext_resource type="Material" uid="uid://gfiufhmghujx" path="res://Materials/fluorescent_light.tres" id="2_light"]
 [ext_resource type="Material" path="res://Materials/hvac_metal.tres" id="3_metal"]
+[ext_resource type="Texture2D" uid="uid://4h368k8333ov" path="res://Textures/particles/spark_05.png" id="4_spark"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_Housing"]
 material = ExtResource("3_metal")
@@ -16,10 +17,46 @@ lightmap_size_hint = Vector2i(30, 16)
 add_uv2 = true
 size = Vector3(0.35, 0.04, 4.95)
 
-[node name="Store_FluorescentLight_Flickering" type="Node3D"]
+[sub_resource type="QuadMesh" id="QuadMesh_Spark"]
+size = Vector2(0.08, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_Spark"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_color = Color(1, 0.85, 0.4, 1)
+albedo_texture = ExtResource("4_spark")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="Gradient" id="Gradient_Spark"]
+offsets = PackedFloat32Array(0, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 0.8, 0.2, 0.8, 1, 0.3, 0, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_Spark"]
+gradient = SubResource("Gradient_Spark")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_Spark"]
+emission_shape = 3
+emission_box_extents = Vector3(0.12, 0.02, 2.2)
+direction = Vector3(0, -1, 0)
+spread = 45.0
+initial_velocity_min = 1.5
+initial_velocity_max = 3.5
+gravity = Vector3(0, -9.8, 0)
+damping_min = 0.5
+damping_max = 1.0
+color_ramp = SubResource("GradientTexture1D_Spark")
+
+[node name="Store_FluorescentLight_Flickering" type="Node3D" node_paths=PackedStringArray("Sparks")]
 script = ExtResource("1_script")
 MinFlickerInterval = 2.0
 MaxFlickerInterval = 6.0
+Sparks = NodePath("Sparks")
 
 [node name="Housing" type="MeshInstance3D" parent="."]
 gi_mode = 1
@@ -33,9 +70,9 @@ mesh = SubResource("BoxMesh_Tube")
 [node name="OmniLight3D" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
 light_color = Color(0.96, 0.98, 1, 1)
-light_energy = 3.2
+light_energy = 2.4
 light_specular = 1.3
-light_volumetric_fog_energy = 1.2
+light_volumetric_fog_energy = 0.0
 light_size = 0.35
 light_bake_mode = 0
 shadow_enabled = true
@@ -49,3 +86,17 @@ distance_fade_length = 8.0
 omni_shadow_mode = 1
 omni_range = 18.0
 omni_attenuation = 1.05
+
+[node name="Sparks" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 0)
+visibility_range_end = 35.0
+visibility_range_end_margin = 5.0
+visibility_range_fade_mode = 1
+material_override = SubResource("StandardMaterial3D_Spark")
+emitting = false
+one_shot = true
+amount = 8
+lifetime = 0.45
+explosiveness = 0.9
+process_material = SubResource("ParticleProcessMaterial_Spark")
+draw_pass_1 = SubResource("QuadMesh_Spark")

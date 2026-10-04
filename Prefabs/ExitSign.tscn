@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://qbgppnvbmhee"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pn41e"]
+albedo_color = Color(0.9471994, 0.9471994, 0.9471994, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_y1t4u"]
+material = SubResource("StandardMaterial3D_pn41e")
+size = Vector3(0.75, 0.385, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l8b7g"]
+albedo_color = Color(1.8247963, 0, 0, 1)
+emission_enabled = true
+emission = Color(1.8247963, 0, 0, 1)
+
+[sub_resource type="TextMesh" id="TextMesh_y1t4u"]
+material = SubResource("StandardMaterial3D_l8b7g")
+text = "EXIT"
+font_size = 32
+depth = 0.01
+
+[node name="ExitSign" type="Node3D" unique_id=734406596]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1871395679]
+mesh = SubResource("BoxMesh_y1t4u")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="." unique_id=417036554]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.012058109, -0.036)
+mesh = SubResource("TextMesh_y1t4u")

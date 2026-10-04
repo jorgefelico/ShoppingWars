@@ -314,8 +314,16 @@ public partial class AmbientEventManager : Node
 
     public void RestoreBaselineAtmosphere()
     {
-        SetTonemapExposure(1.15f);
-        SetVolumetricFog(true, 0.0016f, new Color(0.88f, 0.92f, 0.98f, 1.0f));
+        FindSceneReferences();
+        if (GetTree() != null)
+        {
+            SettingsManager.ApplyEnvironmentSettings(GetTree());
+        }
+        else
+        {
+            SetTonemapExposure(1.0f);
+            SetVolumetricFog(false, 0.0f, new Color(0.78f, 0.82f, 0.88f, 1.0f));
+        }
     }
 
     public void SetLightmapVisible(bool visible)

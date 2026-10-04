@@ -47,7 +47,7 @@ height = 0.05
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_cvntc"]
 render_priority = 0
 shader = ExtResource("1_shader")
-shader_parameter/cone_color = Color(0.77909577, 0, 0, 0.024)
+shader_parameter/cone_color = Color(0.78039217, 0, 0, 0.078431375)
 shader_parameter/falloff_power = 2.0
 shader_parameter/end_fade_amount = 0.10000000149012
 shader_parameter/edge_softness = 0.88800004218
@@ -97,11 +97,9 @@ light_color = Color(0.78039217, 0, 0, 1)
 light_volumetric_fog_energy = 0.0
 shadow_enabled = true
 shadow_bias = 0.06
-shadow_normal_bias = 1.0
 shadow_blur = 1.2
 spot_range = 10.0
 spot_angle = 15.0
-spot_attenuation = 1.0
 
 [node name="VisionCone" type="MeshInstance3D" parent="." unique_id=1479617196]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, -11.725399)

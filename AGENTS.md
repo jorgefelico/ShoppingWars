@@ -5,9 +5,9 @@
 **Shopping Wars** is a fast-paced first-person multiplayer combat game built with **Godot 4.7** and **C#** (Godot.NET.Sdk 4.7.2, .NET 8). Up to 4 players run around an enclosed supermarket arena during a **Shopping phase**, buy products using cash, and fight in a **Battle Royale phase** using thrown and swung store products as weapons while dodging dynamic ambient store events, surviving the shrinking **Arena Safe Zone**, avoiding security camera lasers, dodging the **Groomba** store-vacuum hazard, competing for **Manager's Special** supply drops, and enduring the sarcastic PA commentary of store manager **Mr. Henderson**.
 
 - **Engine:** Godot 4.7 Mono/.NET build, Forward Plus renderer, **Jolt Physics** (`project.godot`).
-- **Visual Style & Graphics Pipeline (Style B: High-End Stylized PBR):** High-End Stylized PBR aesthetic (*Overcooked: All You Can Eat*, *Fall Guys*, *Grounded*) featuring tactile dielectric materials, clearcoat retail floor wax sheen, clean beveled chamfered architecture, rich department banners, double-sided 3D signage, pop-in floating damage text, 2D comic HUD hover cards (`ItemHoverBox.cs`), and rigged 3D stickman player character models with blend-space animations (`Prefabs/PlayerModel.tscn`).
-- **High-Fidelity Rendering Pipeline:** Scalable graphics presets (`Low`, `Medium`, `High`, `Ultra`) featuring Temporal Anti-Aliasing (TAA) combined with SMAA, full-resolution Screen-Space Reflections (SSR) with calibrated 128-step depth tolerance and roughness support, 16x Anisotropic Filtering across all textures, calibrated 12-probe department and aisle-aligned ReflectionProbes with eye-level origin offsets (`Y = 2.3m`) and 4m blend bands, 4K to 8K soft PCF shadow atlases (`SoftUltra` PCF-64) with 32-bit float depth precision, cubemap omni projection (`omni_shadow_mode = 1`), physical bulb sizes (`light_size = 0.35`), full-resolution Screen-Space Ambient Occlusion (SSAO) with 2.2m radius and 2.4 intensity, Screen-Space Indirect Lighting (SSIL) with 1.8 intensity for realistic colored indirect bounce, photographic Screen bloom with 1.25 HDR threshold, ACES filmic tonemapping (`tonemap_white = 3.8`, `contrast = 1.16`, `saturation = 1.26`), atmospheric aisle god-rays via volumetric fog (`0.0016` density), dielectric polished commercial supermarket terrazzo tiles (`supermarket_terrazzo_tiles_*_2k.jpg`, CC0) with diffuse, normal, roughness, and high-gloss commercial floor wax clearcoat, beveled architectural columns and checkout counters, department accent spotlights, continuous extruded price tag shelf rails, floor queue safety markings, and glowing POS displays (`tv_screen_lit.tres`).
-- **Main scene:** `Scenes/MainMenu.tscn` (`uid://jb0i3ii5gkwf`).
+- **Visual Style & Graphics Pipeline (Style B: High-End Stylized PBR):** High-End Stylized PBR aesthetic (*Overcooked: All You Can Eat*, *Fall Guys*, *Grounded*) featuring tactile dielectric materials, clearcoat retail floor wax sheen, clean beveled chamfered architecture, rich department banners, double-sided 3D signage, pop-in floating damage text, 2D comic HUD hover cards (`ItemHoverBox.cs`), rigged 3D stickman player character models with blend-space animations (`Prefabs/PlayerModel.tscn`), commercial glass reach-in refrigerators (`Prefabs/Refrigrator.tscn`), spring-damped double-swing warehouse backroom doors (`WarehouseDoors.cs`), and a 3D diorama Main Menu scene with baked LightmapGI (`Scenes/MainMenu.tscn`).
+- **High-Fidelity Rendering Pipeline:** Scalable graphics presets (`Low`, `Medium`, `High`, `Ultra`) featuring Temporal Anti-Aliasing (TAA) combined with SMAA, full-resolution Screen-Space Reflections (SSR) with calibrated 48–96 step depth tolerance, 16x Anisotropic Filtering across all textures, calibrated 12-probe department and aisle-aligned ReflectionProbes with eye-level origin offsets (`Y = 2.3m`) and 4m blend bands, 4K to 8K soft PCF shadow atlases (`SoftUltra` PCF-64) with 32-bit float depth precision, cubemap omni projection (`omni_shadow_mode = 1`), physical bulb sizes (`light_size = 0.35`), full-resolution Screen-Space Ambient Occlusion (SSAO) with 1.5m radius and 2.0 intensity, Screen-Space Indirect Lighting (SSIL) with 1.25 intensity for colored indirect bounce, photographic Screen bloom with HDR luminance clamping, ACES filmic tonemapping (`tonemap_white = 4.0`), clean atmospheric aisle god-rays via volumetric fog (`0.0004`–`0.0007` density with black emission), GPU turbulence dust motes and sprinkler mist particles (`AmbientAtmosphere.cs`), dielectric polished commercial supermarket terrazzo tiles (`supermarket_terrazzo_tiles_*_2k.jpg`, CC0) with diffuse, normal, roughness, and high-gloss commercial floor wax clearcoat, beveled architectural columns and checkout counters, department accent spotlights, continuous extruded price tag shelf rails, retro banded walls (`banded_wall.gdshader`), floor queue safety markings, and glowing POS displays (`tv_screen_lit.tres`).
+- **Main scene:** `Scenes/MainMenu.tscn` (`uid://jb0i3ii5gkwf`) — Features a live 3D supermarket diorama background with baked LightmapGI, animated Groomba, Potato Gun display, banded wall aesthetic, comic arcade UI, and theme soundtrack (`Prime_Time_Jackpot.mp3`).
 - **Primary arena gameplay scene:** `Scenes/StoreInterior.tscn` (`uid://b3t8q7m1n5x2`).
 - **Prototype/test arena scene:** `Scenes/world.tscn` (`uid://l188u5sqw25o`).
 - **Physics layers:** 1 = `World`, 2 = `Player` (`[layer_names]`).
@@ -39,7 +39,7 @@ Shopping Wars is designed as a **4-player** store battle royale with **Steam P2P
 
 **Store Announcer & Personality — Mr. Henderson (`ManagerAnnouncer.cs`, `ManagerEmotion.cs`):**
 - Chronically overworked, passive-aggressive General Manager of SuperMart Store #404.
-- Broadcasts announcements arena-wide through spatial ceiling speakers (`CeilingSpeaker.cs`) or 2D fallback with store chime (`Sounds/store_chime.wav`) and voice ducking.
+- Broadcasts announcements arena-wide through spatial ceiling speakers (`CeilingSpeaker.cs`) or 2D fallback with store chime (`Sounds/store_chime.wav`), voice ducking, and a dedicated procedural **`Intercom` Audio Bus** (`SettingsManager.cs`) configured with high-pass, low-pass, and realistic commercial acoustics reverb for authentic in-store PA broadcasts.
 - **Priority Queue System (P1–P4):** Critical announcements (Phase changes, Game Over) interrupt lower-priority announcements; kills, weapon roasts, and flavor commentary queue cleanly with debounce and stale-line dropping.
 - **Dynamic Dialogue Reactions:**
   - *Phase Announcements:* Lobby welcome, shopping start, 25-second warning, lockdown sirens, battle start, and match end.
@@ -122,6 +122,7 @@ Shopping Wars is designed as a **4-player** store battle royale with **Steam P2P
   - *Resting Idle Breathing*: Delicate rhythmic breathing cycle keeping held items alive when standing still.
   - Seamlessly blends out and yields priority during fastball wind-ups and melee strikes.
 - **Consumables (`[R]`)**: Products with `IsConsumable` (such as `PillBottle` and `SodaCan`) heal the player when consumed, removing the item from inventory with sound and camera feedback.
+- **Dynamic Physics Body Pushing (`PlayerController.cs`)**: Walking into loose dynamic physics props and dropped floor products (`RigidBody3D`, `!Freeze`) detects kinematic slide collisions and applies direct horizontal impulses scaled to movement velocity (`pushForce = Clamp(Velocity.Length() * 2.0, 2.0, 15.0)`), allowing players to kick or shove store items and clutter around the aisles naturally without catching or snagging.
 
 **Combat Feedback & Visual FX:**
 - **Hit Marker (`HitMarker.cs`)**: Screen-centered crosshair flash on damage dealt with procedural audio ticks (higher pitch tick on hit, lower bass thump on elimination).
@@ -141,7 +142,9 @@ Shopping Wars is designed as a **4-player** store battle royale with **Steam P2P
 **Audio Systems (`PlayerAudio.cs`, `CeilingSpeaker.cs`, `SettingsManager.cs`):**
 - **Spatial Player Audio (`PlayerAudio.cs`)**: 3D footsteps (walk/sprint alternating left and right feet, heard by local and remote players with distance falloff), jump sounds, landing impacts scaled by vertical velocity, throw whooshes, pickup chimes, and inventory slot switch sounds.
 - **In-Store Ceiling Speakers (`CeilingSpeaker.cs`)**: Arena-wide 3D audio speakers broadcasting store background music, match phase announcements, and Mr. Henderson commentary.
-- **Audio Buses & Settings (`SettingsManager.cs`)**: Three managed audio buses (`Master`, `Music`, `SFX`) configured with persistent user volume sliders, FOV adjustment, mouse sensitivity, and display modes saved to `user://settings.cfg`.
+- **Audio Buses & Graphics Settings Engine (`SettingsManager.cs`):**
+  - *Audio Bus Architecture:* Four managed audio buses (`Master`, `Music`, `SFX`, and dynamically instantiated `Intercom` with high-pass, low-pass, and store acoustic reverb effects for authentic PA broadcasts) configured with persistent user volume sliders.
+  - *Scalable Graphics Pipeline:* Presets (`Low`, `Medium`, `High`, `Ultra`) orchestrating MSAA/TAA antialiasing, positional & directional soft shadow filtering (`SoftLow` to `SoftUltra`), SSR ray steps, SSAO intensity/radius, SSIL indirect bounce, volumetric fog density/color, and GPU particle quality (`ParticlesQuality`), saved with mouse sensitivity, FOV, and window display modes to `user://settings.cfg`.
 
 **Hazards & Arena Dynamics:**
 - **Shrinking Arena Safe Zone (`ArenaZoneManager.cs`)**: Server-authoritative Battle Royale safe zone ring that contracts in stages to unpredictable, randomized supermarket departments and aisles (nested circle progression: 116m whole store $\to$ 58m $\to$ 28m $\to$ 12m final showdown on playable floor). Renders an animated glowing floor-to-ceiling energy barrier, broadcasts department-aware HUD status and directional alerts, synchronizes positions and radii to multiplayer clients, directs Manager's Special drops into active zones, and ticks 6 DPS to players caught outside.
@@ -175,6 +178,16 @@ Shopping Wars is designed as a **4-player** store battle royale with **Steam P2P
     - *Charge*: Supersonic sprint down the aisle at **10.5 m/s**! Rams players dealing 35 damage, explosive knockback (16 m/s impulse), and **knocks a product out of their inventory** onto the floor!
     - *Stunned*: If dodged and slamming into a wall or gondola shelf, Cartsferatu crashes, plays heavy metal crunch SFX, and gets stunned for 2.2s with spinning dizzy stars (`✨ @ _ @ ✨`, `"CLANG!"`), leaving it vulnerable.
     - *Destroyed*: Can be destroyed with 150 damage (or interrupted during charge with 28+ dmg). Detonates with an explosion, drops 2 high-tier weapons and cash loot, and awards +$50 to the destroyer with custom Mr. Henderson commentary.
+- **Interactive Double-Swing Warehouse Doors (`WarehouseDoors.cs`, `WarehouseDoorLeaf.cs`):**
+  - Industrial spring-damped swinging double doors (`Prefabs/WarehouseDoors.tscn`) dividing the retail sales floor from backroom storage.
+  - Realistic spring-damped oscillation physics (`SpringStiffness = 38.0`, `SpringDamping = 6.8`, `MaxSwingAngleDeg = 100°`, `PushOpenSpeed = 12 rad/s`) that naturally oscillate and settle back to center after being pushed.
+  - Interactive pass-through push triggers (`Area3D`) that automatically toggle door leaf collision while players, Groomba, or carts push through, preventing snagging or getting stuck in doorways.
+  - Implements `IDamageable`: weapon hits and melee strikes exert angular torque and velocity impulses on individual door leaves (`OnLeafDamaged`) with metallic impact clangs and hinge creaks.
+- **Volumetric Atmosphere & Fire Sprinklers (`AmbientAtmosphere.cs`):**
+  - Arena-wide volumetric particle atmosphere controller (`Prefabs/AmbientAtmosphere.tscn`).
+  - Spawns floating airborne dust motes with GPU turbulence noise across store interior bounds.
+  - Controls ceiling sprinkler droplet emitters (`CeilingSprinklers`) and floor mist (`SprinklerMist`), actively triggered and synchronized during the `SprinklerAmbientEvent`.
+  - Dynamically scales particle emissions and quality with user settings (`SettingsManager.CurrentParticlesQuality`).
 
 **Ambient Events System (`AmbientEventManager.cs`):**
 Server-authoritative dynamic event scheduler triggering 8 arena-wide events during the Battle Royale phase:
@@ -185,21 +198,24 @@ Server-authoritative dynamic event scheduler triggering 8 arena-wide events duri
 5. **Dense Fog (`DenseFogAmbientEvent.cs`)** — Engulfs the store in thick volumetric fog.
 6. **Groomba Rage (`GroombaRageAmbientEvent.cs`)** — Enrages the Groomba vacuum, boosting its movement speed and detection.
 7. **Clearance Sale (`ClearanceSaleAmbientEvent.cs`)** — "Blue Light Special" boosting all player damage dealt by +50% (1.5x multiplier).
-8. **Sprinkler Malfunction (`SprinklerAmbientEvent.cs`)** — Activates ceiling fire sprinklers, soaking floors to reduce friction to 25% for slippery sliding physics.
+8. **Sprinkler Malfunction (`SprinklerAmbientEvent.cs`)** — Activates ceiling fire sprinklers and floor mist via `AmbientAtmosphere`, soaking floors to reduce friction to 25% for slippery sliding physics.
 
 **Supermarket Environment & Dressing:**
 - **Department Banners & Signs (`SupermarketDressing.cs`)**: Overhead 3D signage for Produce, Deli & Bakery, Electronics, Pharmacy, Pantry & Snacks, Apparel, Home & Hardware, and Express Checkout with toon-shaded palettes and double-sided text.
 - **Storefront Entrance Glazing & Sunlight Shafts (`SupermarketDressing.cs`)**: A 26-meter architectural glass curtain wall facade at the front of the store with double-glazed glass, dark aluminum mullions, transom frame rails, dual automatic sliding glass doors with motion sensors and caution decals, illuminated entrance welcome marquee (`WELCOME TO SUPERMART #404`), and an exterior warm sunlight beam with high volumetric fog energy (`3.6`) projecting dramatic morning god rays across the polished terrazzo checkout lobby.
-- **Aisle Markers & Sale Tags**: Hanging aisle numbers and promotional shelf stickers ("50% OFF", "BUY 1 GET 1", "HOT DEAL!").
+- **Aisle Markers, Price Rails & Queue Decals (`SupermarketDressing.cs`)**: Hanging aisle numbers, promotional shelf stickers ("50% OFF", "BUY 1 GET 1", "HOT DEAL!"), extruded shelf-edge price tag rails across all tiers, and floor safety queue decals in front of checkout lanes and warehouse doors.
+- **Commercial Refrigeration & Reach-In Coolers (`Prefabs/Refrigrator.tscn`, `Models/freezer.glb`)**: Freezers and perimeter refrigerated display units with cold ice-blue interior illumination (`RefrigerationGlow`), frosted glass materials, and shelf product layouts.
+- **Warehouse Storage & Pallet Logistics (`Prefabs/warehouse_shelves.tscn`)**: Heavy-duty steel pallet racking (`Models/warehouseshelf.glb`, `Models/warehouseshelftall.glb`), wooden pallets (`Models/warehousepalette.glb`), and stacked corrugated cardboard cargo boxes (`Models/largebox.glb`).
+- **Architectural Banded Walls, Flags & Exit Signage (`Shaders/banded_wall.gdshader`, `Shaders/WavingFlag.gdshader`, `Prefabs/ExitSign.tscn`, `Prefabs/USFlag.tscn`)**: Retro horizontal banded wall stripes shader (`Materials/banded_wall.tres`), green illuminated exit signs (`ExitSign.tscn`), and waving promotional flags (`Shaders/WavingFlag.gdshader`).
 - **Procedural Stocking (`ProceduralShelfFiller.cs`)**: Batched, asynchronous stock generator supporting 35 item varieties with department clustering, category-specific limits, and runtime seed resets.
 - **Stylization Caching (`StylizationHelper.cs`)**: Cached toon materials and ink outlines (`_outlineMatCache`, `_toonMatCache`) to prevent material duplication and shader overhead across hundreds of shelf items.
 
-**Products & Weapons Arsenal (36 Items — 35 Throwables + 1 Firearm):**
-- *Firearms & Launchers:* **Potato Gun** ($35, 45 direct spud damage, 6-round pneumatic magazine, 48 m/s projectile velocity, +25% Power Arm scaling, raycast convergence, pneumatic compressed gas puff FX, mashed potato splatter, pump reload `[R]`, indestructible PVC club melee `[RMB]`).
-- *Produce & Groceries:* Apple ($3, 20 dmg), Avocado ($4, 18 dmg), Baguette ($3, 10 dmg), Banana ($2, 12 dmg), CerealBox ($4, 15 dmg), ChipsBag ($2, 8 dmg), ChocolateCake ($6, 16 dmg), FrozenPizza ($6, 22 dmg), Glizzy ($2, 10 dmg), Lemon ($2, 10 dmg), MilkGallon ($4, 18 dmg), Onion ($2, 10 dmg), SodaCan ($2, 12 dmg, consumable heal), SweetPotato ($3, 14 dmg), Watermelon ($5, 30 dmg), WineBottle ($8, 25 dmg).
-- *Hardware & Tools:* Crowbar ($15, 35 dmg), PipeWrench ($12, 30 dmg), PowerDrill ($18, 35 dmg), Sledgehammer ($25, 45 dmg), PropaneTank ($30, 50 dmg + radial explosion).
-- *Household & Appliances:* AlarmClock ($8, 15 dmg), Boombox ($16, 22 dmg), CookingPot ($10, 22 dmg), DetergentJug ($6, 20 dmg), FireExtinguisher ($14, 28 dmg), FlatScreenTV ($40, 50 dmg), FryingPan ($8, 20 dmg), Toaster ($10, 22 dmg), WetFloorSign ($7, 16 dmg).
-- *Pharmacy, Sporting & Toys:* BaseballBat ($14, 32 dmg), Football ($5, 15 dmg), PillBottle ($5, 5 dmg, consumable heal), RubberDuck ($1, 2 dmg), SprayPaint ($4, 12 dmg).
+**Products & Weapons Arsenal (37 Items — 36 Throwables + 1 Firearm):**
+- *Firearms & Launchers:* **Potato Gun** ($35, 45 direct spud damage, 6-round pneumatic magazine, 48 m/s projectile velocity, +25% Power Arm scaling, raycast convergence, pneumatic compressed gas puff FX, mashed potato splatter (`Prefabs/PotatoSplatter.tscn`), pump reload `[R]`, indestructible PVC club melee `[RMB]`, **Super-Spuds Feature:** consuming store Russet Potatoes from inventory on reload supercharges rounds to **60 damage (+15 bonus)** with custom audio, ammo notification, and Groomba near-miss detection alerts).
+- *Produce & Groceries (17 items):* Apple ($3, 20 dmg), Avocado ($4, 18 dmg), Baguette ($3, 10 dmg), Banana ($2, 12 dmg), CerealBox ($4, 15 dmg), ChipsBag ($2, 8 dmg), ChocolateCake ($6, 16 dmg), FrozenPizza ($6, 22 dmg), Glizzy ($2, 10 dmg), Lemon ($2, 10 dmg), MilkGallon ($4, 18 dmg), Onion ($2, 10 dmg), Potato / Russet Potato ($2, 18 dmg, throwable spud or consumed as ammunition for Potato Gun Super-Spuds), SodaCan ($2, 12 dmg, consumable heal), SweetPotato ($3, 14 dmg), Watermelon ($5, 30 dmg), WineBottle ($8, 25 dmg).
+- *Hardware & Tools (5 items):* Crowbar ($15, 35 dmg), PipeWrench ($12, 30 dmg), PowerDrill ($18, 35 dmg), Sledgehammer ($25, 45 dmg), PropaneTank ($30, 50 dmg + radial explosion).
+- *Household & Appliances (9 items):* AlarmClock ($8, 15 dmg), Boombox ($16, 22 dmg), CookingPot ($10, 22 dmg), DetergentJug ($6, 20 dmg), FireExtinguisher ($14, 28 dmg), FlatScreenTV ($40, 50 dmg), FryingPan ($8, 20 dmg), Toaster ($10, 22 dmg), WetFloorSign ($7, 16 dmg).
+- *Pharmacy, Sporting & Toys (5 items):* BaseballBat ($14, 32 dmg), Football ($5, 15 dmg), PillBottle ($5, 5 dmg, consumable heal), RubberDuck ($1, 2 dmg), SprayPaint ($4, 12 dmg).
 
 ---
 
@@ -224,7 +240,7 @@ Configured in `project.godot`:
 
 ---
 
-### C# Scripts Inventory (57 Files)
+### C# Scripts Inventory (64 Files)
 
 #### Core & Architecture (5 Files)
 - **`Constants.cs`** — Shared static constants (colors, patrol emissions).
@@ -237,19 +253,19 @@ Configured in `project.godot`:
 - **`GameManager.cs`** (`Node`) — Server-authoritative match state machine, phase timers, victory/defeat/draw calculation, bounty coordinator, special drop spawner, music player, and sync RPCs.
 - **`NetworkManager.cs`** (`Autoload`) — Connection lifecycle, client readiness handshake, level loading, player instancing, rematch coordination.
 - **`SteamManager.cs`** (`Autoload`) — GodotSteam wrapper for lobby creation, invite handling, rich presence advertising/discovery, SDR peer management, and persona queries.
-- **`SettingsManager.cs`** (`static`) — Audio bus management (`Master`, `Music`, `SFX`), mouse sensitivity, FOV, display settings, and `user://settings.cfg` persistence.
+- **`SettingsManager.cs`** (`static`) — Audio bus management (`Master`, `Music`, `SFX`, `Intercom`), graphics engine presets, shadows, SSR, SSAO, SSIL, volumetric fog, particle quality, and `user://settings.cfg` persistence.
 - **`ManagerAnnouncer.cs`** (`Node`) — Store manager Mr. Henderson PA commentator, audio priority queue, phase announcements, multikills, and contextual roasts.
 - **`ManagerEmotion.cs`** (`enum`) — Manager emotional states (`Neutral`, `Annoyed`, `Greedy`, `Panicked`, `Enraged`, `Megaphone`, `Smug`).
 
 #### Player, Input & UI (16 Files)
 - **`UITheme.cs`** (`static`) — Central comic UI design engine, defining the supermarket comic color palette, typography loaders (`Bangers`, `Lilita One`), 3D extruded arcade buttons with tactile depression juice and audio triggers, comic card stylebox generators, price badges, and label formatting.
-- **`ComicCrosshair.cs`** (`Control`) — Dynamic arcade crosshair with high-contrast ink borders, center pip, velocity/sprint spread adaptation, and interactive item targeting cues.
-- **`PlayerController.cs`** (`CharacterBody3D`) — First-person movement, mouse look, raycasting, purchasing, throwing, melee strikes, consumable eating, perks, character model blend animations, bounty tagging, and HP sync.
+- **`ComicCrosshair.cs`** (`Control`) — Dynamic arcade crosshair with high-contrast ink borders, center pip, velocity/sprint spread adaptation, fastball charge meter, and interactive item targeting cues.
+- **`PlayerController.cs`** (`CharacterBody3D`) — First-person movement, mouse look, raycasting, purchasing, throwing, fastball charging, mid-air batting/parrying, dynamic floor physics body pushing, melee strikes, consumable eating, perks, character model blend animations, bounty tagging, and HP sync.
 - **`PlayerPerk.cs`** — Perk enum and definitions (`BargainHunter`, `PowerArm`, `Tank`, `Scavenger`, `SpeedDemon`, `StickyFingers`).
-- **`PlayerAudio.cs`** (`Node3D`) — 3D spatial player audio (footsteps, jumps, landings, throw whooshes, pickup chimes, item switches).
+- **`PlayerAudio.cs`** (`Node3D`) — 3D spatial player audio (footsteps, jumps, landings, throw whooshes, bat clangs/cracks, pickup chimes, item switches).
 - **`Health.cs`** — Health component (base 200 HP, Tank 260 HP) with heal/damage methods, damage grace damping window, and multiplayer sync.
 - **`HealthBar.cs`** — Bottom-left comic health bar with thick ink border, dual-layer damage ghost trail bar, numeric readout, low-health alarm pulse, and perk badge.
-- **`Inventory.cs`** — 5-slot (or 6-slot with Sticky Fingers) inventory manager, cycling, and ground loot dropping on death.
+- **`Inventory.cs`** — 5-slot (or 6-slot with Sticky Fingers) inventory manager, cycling, ammunition consumption, and ground loot dropping on death.
 - **`InventoryBar.cs`** (`CanvasLayer`) — Bottom HUD conveyor hotbar with chunky 56x56 slots, price-sticker hotkey badges (`[1]`, `[2]`, `[3]`), golden neon selection pop, and item count tags.
 - **`HitMarker.cs`** (`Control`) — Screen-center hit crosshair with procedural audio feedback.
 - **`DamageOverlay.cs`** (`CanvasLayer`) — Damage vignette flash and directional damage indicators.
@@ -259,8 +275,10 @@ Configured in `project.godot`:
 - **`SpectatorHUD.cs`** (`CanvasLayer`) — Comic spectator overlay with death broadcast banner, player cycling controls, and elimination status.
 - **`MainMenu.cs`** — Main menu UI controller (floating comic title banner, supermarket subtitle badge, 3D arcade buttons, Join A Friend in-game lobby list popup, Steam invite popups, pre-match onboarding cards).
 
-#### Items, Combat & Visual Effects (9 Files)
-- **`Product.cs`** (`RigidBody3D`, implements `IInteractable`) — Throwable and melee store items with price, damage, durability, healing, cached splatters, and impact physics.
+#### Items, Combat & Weapons (11 Files)
+- **`Product.cs`** (`RigidBody3D`, implements `IInteractable`) — Throwable and melee store items with price, damage, durability, healing, category trails, cached splatters, and impact physics.
+- **`PotatoGun.cs`** (`Product`) — Pneumatic firearm with 6-round capacity, compressed air puff particles, muzzle audio, pump reloading, and inventory potato consumption for super-spuds.
+- **`PotatoProjectile.cs`** (`RigidBody3D`) — High-velocity pneumatic potato projectile dealing 45–60 damage with mashed potato splatters and Groomba near-miss alerts.
 - **`ReadyUp.cs`** (`StaticBody3D`, implements `IInteractable`) — In-world lobby start button triggering match start.
 - **`ManagersSpecialDrop.cs`** (`StaticBody3D`, implements `IInteractable`, `IDamageable`) — Golden supply crate hazard with ceiling spotlight and rare weapon drops.
 - **`CombatHitEffect.cs`** (`Node3D`) — Impact spark particles, omni flash light, and sound.
@@ -270,18 +288,22 @@ Configured in `project.godot`:
 - **`WatermelonSplatter.cs`** (`Node3D`) — Multi-emitter watermelon impact burst (mist, juice splatter, rind chunks, seeds).
 - **`Explosion.cs`** (`Node3D`) — Explosive blast effect for propane tanks and hazard detonations.
 
-#### Arena Hazards & Environment (8 Files)
+#### Arena Hazards & Environment (12 Files)
 - **`ArenaZoneManager.cs`** (`Node3D`) — Shrinking BR safe zone ring with energy barrier visuals and hazard tick damage.
 - **`LaserCamera.cs`** (`Area3D`) — Scanning security camera hazard with laser targeting, spotlight cone, and battle damage ticks.
 - **`PatrolEnemy.cs`** (`CharacterBody3D`, implements `IDamageable`, `IPatrol`) — Base class for patrolling enemy AI.
-- **`Groomba.cs`** (`PatrolEnemy`) — Patrolling robot vacuum with LED face display, exhaust trail, state navigation, and contact damage.
+- **`Groomba.cs`** (`PatrolEnemy`) — Patrolling robot vacuum with LED face display, exhaust trail, state navigation, disturbance investigation, floor suction, and contact damage.
+- **`PossessedCart.cs`** (`CharacterBody3D`, implements `IDamageable`) — "Cartsferatu" possessed shopping cart hazard with windup, sprint charge, knockback inventory ejection, and stun mechanics.
+- **`WarehouseDoors.cs`** (`Node3D`, implements `IDamageable`) — Spring-damped double-swing impact doors with push triggers, pass-through collision toggle, and damage impulses.
+- **`WarehouseDoorLeaf.cs`** (`AnimatableBody3D`, implements `IDamageable`) — Individual swinging door leaf reporting physical damage to parent `WarehouseDoors`.
+- **`AmbientAtmosphere.cs`** (`Node3D`) — Supermarket volumetric particle atmosphere controller (airborne dust motes, ceiling sprinklers, floor mist).
 - **`CeilingSpeaker.cs`** (`Node3D`) — Spatial 3D ceiling speaker fixture for in-store music and announcements.
 - **`StoreFluorescentLight.cs`** (`Node3D`) — Fluorescent light fixture supporting power toggling for blackout events.
 - **`FlickeringLight.cs`** (`Node3D`) — Fluorescent fixture with randomized micro-stutter flickering bursts.
 - **`EmergencyBeacon.cs`** (`Node3D`) — Pulsing red emergency warning beacon activated during blackout events.
 
 #### Environment Dressing, Tools & Shaders (4 Files)
-- **`SupermarketDressing.cs`** (`Node`) — Dynamic store branding, department overhead banners, hanging aisle signs, and shelf sale tags.
+- **`SupermarketDressing.cs`** (`Node`) — Dynamic store branding, department overhead banners, hanging aisle signs, shelf price rails, and floor queue demarcation decals.
 - **`ProceduralShelfFiller.cs`** (`Node3D`, `[Tool]`) — Batched asynchronous tool script for procedurally stocking store shelves by category.
 - **`StylizationHelper.cs`** (`static`) — Utilities and material caches for applying toon materials, diffuse ramps, and comic ink outlines.
 - **`TestShooter.cs`** (`Node3D`) — Projectile test turret.
@@ -303,14 +325,14 @@ Configured in `project.godot`:
 
 ### Scene Graph & Key Prefabs
 
-- **Main Scene (`Scenes/MainMenu.tscn`)**: Title, Host/Join buttons, dynamic `InviteContainer` for Steam invites, `FriendsPopup` modal for active friend lobbies, and status indicators.
-- **Store Arena Scene (`Scenes/StoreInterior.tscn`)**: Complete supermarket arena with perimeter wall coolers, gondola aisles (14m & 24m), checkout lanes, self-checkout kiosks, produce island tables, customer service desk, pharmacy counter, fitting rooms, freezer bunkers, electronics display tables, warehouse doors, ceiling speakers, security cameras, emergency beacons, `Groomba`, `GameManager`, `ArenaZoneManager`, `ManagerAnnouncer`, and `GamePhaseHUD`.
+- **Main Scene (`Scenes/MainMenu.tscn`)**: 3D diorama supermarket background with baked LightmapGI (`Bakes/MainMenu.lmbake`, `Bakes/MainMenu.exr`), animated Groomba, Potato Gun display, cereal box shelves, retro banded walls, Title, Host/Join buttons, dynamic `InviteContainer` for Steam invites, `FriendsPopup` modal for active friend lobbies, and settings indicators.
+- **Store Arena Scene (`Scenes/StoreInterior.tscn`)**: Complete supermarket arena with perimeter wall coolers, reach-in refrigerators (`Refrigrator.tscn`), gondola aisles (14m & 24m), checkout lanes, self-checkout kiosks, produce island tables, customer service desk, pharmacy counter, fitting rooms, freezer bunkers, electronics display tables, interactive double-swing warehouse doors (`WarehouseDoors.tscn`), tall pallet racking storage (`warehouse_shelves.tscn`), volumetric particle atmosphere (`AmbientAtmosphere.tscn`), waving flags (`USFlag.tscn`), ceiling speakers, security cameras, emergency beacons, `Groomba`, `PossessedCart`, `GameManager`, `ArenaZoneManager`, `ManagerAnnouncer`, and `GamePhaseHUD`.
 - **Prototype Scene (`Scenes/world.tscn`)**: Compact testing arena.
 - **Player Prefab (`Prefabs/player.tscn`)**: Root `Player` (`CharacterBody3D`) $\to$ `CollisionShape3D`, `Head` $\to$ `Camera` $\to$ `RayCast3D` + `ItemHand`, `PlayerAudio`, `Sketchfab_Scene` (`Prefabs/PlayerModel.tscn`, rigged 3D stickman with `AnimationTree`), `NameCard` (`Label3D`), `CrossHair`, `HitMarker`, `ItemHoverBox`, `Inventory`, `InventoryBar`, `Health`, `HealthBar`, `Death`, `DamageOverlay`, `MultiplayerSynchronizer`.
-- **Store Architecture Prefabs (`Prefabs/Store_*.tscn`)**: 20+ modular store components (`GondolaAisle`, `CheckoutLane`, `ProduceIslandTable`, `FluorescentLight`, `FreezerBunker`, `CartCorral`, etc.).
+- **Store Architecture Prefabs (`Prefabs/Store_*.tscn`)**: 20+ modular store components (`GondolaAisle`, `CheckoutLane`, `ProduceIslandTable`, `FluorescentLight`, `FreezerBunker`, `CartCorral`, `StorefrontEntrance`, `DeliServiceCounter`, etc.).
 - **Shelf Stock Prefabs (`Prefabs/Stock/`)**: Pre-populated shelf layouts for canned goods, cereal boxes, detergents, apparel, bakery items, cooler drinks, and electronics.
-- **Hazard & Drop Prefabs**: `Groomba.tscn`, `LaserCamera.tscn`, `CeilingSpeaker.tscn`, `ManagersSpecialDrop.cs` (procedural).
-- **Product Prefabs (`Prefabs/Products/`)**: 35 throwable store product prefabs.
+- **Hazard & Drop Prefabs**: `Groomba.tscn`, `PossessedCart.tscn`, `LaserCamera.tscn`, `CeilingSpeaker.tscn`, `WarehouseDoors.tscn`, `warehouse_shelves.tscn`, `Refrigrator.tscn`, `ExitSign.tscn`, `AmbientAtmosphere.tscn`, `ManagersSpecialDrop.cs` (procedural).
+- **Product Prefabs (`Prefabs/Products/`)**: 37 store product prefabs (36 throwables + `PotatoGun.tscn`).
 
 ---
 
@@ -318,20 +340,20 @@ Configured in `project.godot`:
 
 |Path|Purpose|
 |---|---|
-|`Scripts/`|All C# gameplay, AI, hazards, UI, audio, and networking code (47 root files)|
+|`Scripts/`|All C# gameplay, AI, hazards, UI, audio, and networking code (54 root files)|
 |`Scripts/AmbientEvents/`|Modular ambient event implementations (10 files)|
-|`Scenes/`|`MainMenu.tscn`, `StoreInterior.tscn` (main gameplay arena), `world.tscn` (test arena)|
-|`Prefabs/`|Core reusable prefabs: `player.tscn`, `PlayerModel.tscn`, `Groomba.tscn`, `LaserCamera.tscn`, `CeilingSpeaker.tscn`, `DamageOverlay.tscn`, `ReadyUp.tscn`, `GamePhaseHUD.tscn`, `Death.tscn`, `Explosion.tscn`, `SmokeUp.tscn`, `WatermelonSplatter.tscn`, `FruitSplatter.tscn`, `Store_*.tscn`|
-|`Prefabs/Products/`|35 throwable store product prefabs (`Apple.tscn`, `Watermelon.tscn`, `PropaneTank.tscn`, etc.)|
+|`Scenes/`|`MainMenu.tscn` (3D diorama menu), `StoreInterior.tscn` (main gameplay arena), `world.tscn` (test arena)|
+|`Prefabs/`|Core reusable prefabs: `player.tscn`, `PlayerModel.tscn`, `Groomba.tscn`, `PossessedCart.tscn`, `WarehouseDoors.tscn`, `warehouse_shelves.tscn`, `Refrigrator.tscn`, `AmbientAtmosphere.tscn`, `LaserCamera.tscn`, `CeilingSpeaker.tscn`, `ExitSign.tscn`, `DamageOverlay.tscn`, `ReadyUp.tscn`, `GamePhaseHUD.tscn`, `Death.tscn`, `Explosion.tscn`, `SmokeUp.tscn`, `PotatoProjectile.tscn`, `PotatoSplatter.tscn`, `WatermelonSplatter.tscn`, `FruitSplatter.tscn`, `Store_*.tscn`|
+|`Prefabs/Products/`|37 store product prefabs (`Apple.tscn`, `Watermelon.tscn`, `Potato.tscn`, `PotatoGun.tscn`, `PropaneTank.tscn`, etc.)|
 |`Prefabs/Stock/`|Pre-stocked shelf and display modules (`Stock_CerealShelf_12m.tscn`, `Stock_ProduceCrates.tscn`, etc.)|
 |`Models/`|Blender `.blend`, `.glb`, and `.fbx` 3D model sources imported natively by Godot (`importer="scene"`)|
 |`Animations/`|Player character animation clips (`idle.anim`, `walk.anim`, `run.anim`)|
 |`Materials/`|`StandardMaterial3D` `.tres` assets with comic toon diffuse modes and color palettes|
-|`Bakes/`|Baked lighting data: `StoreInterior.lmbake`, `StoreInterior.exr` for LightmapGI|
+|`Bakes/`|Baked lighting data: `StoreInterior.lmbake` & `.exr`, `MainMenu.lmbake` & `.exr` for LightmapGI|
 |`Textures/`|PBR textures, UI elements, floor textures, and prototype grid textures|
-|`Icons/`|UI hotbar icons for items (`appleicon.png`, `watermelon.png`, etc.)|
-|`Shaders/`|`outline.gdshader` (hover interactable outline), `ink_outline.gdshader` (comic ink outline), `damage_flash.gdshader` (damage vignette), `volumetric_cone.gdshader` (camera cone), `toon_post_process.gdshader`|
-|`Sounds/`|Sound effects library: `Music/` (soundtrack MP3s), `Footsteps/` (concrete walk/run steps), `Player/` (jump, land, throw, pickup), `store_chime.wav`|
+|`Icons/`|UI hotbar icons for items (`appleicon.png`, `watermelon.png`, `potato.png`, etc.)|
+|`Shaders/`|`outline.gdshader`, `ink_outline.gdshader`, `banded_wall.gdshader`, `WavingFlag.gdshader`, `damage_flash.gdshader`, `volumetric_cone.gdshader`, `toon_post_process.gdshader`|
+|`Sounds/`|Sound effects library: `Music/` (soundtrack MP3s), `Footsteps/` (concrete walk/run steps), `Player/` (jump, land, throw, pickup), `store_chime.wav`, `potatogun_*.wav`|
 |`Reports/`|HTML and markdown project improvement, audit, performance, and character design reports (`Mr_Henderson_Character_Hook_Report.md`, `Shopping_Wars_Improvement_Report.html`)|
 |`addons/godotsteam/`|GodotSteam GDExtension native plugin binaries (Windows, Linux, macOS, Android)|
 |`.godot/`|**Git-ignored.** Editor cache, imported binaries, shader cache, and .NET build output (`.godot/mono/temp/`)|

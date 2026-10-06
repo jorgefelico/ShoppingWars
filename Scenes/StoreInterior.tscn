@@ -812,7 +812,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68, 0, -28)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68, 0, -20)
 
 [node name="ProduceTable_9" parent="NavigationRegion3D/Interior/Grocery_Produce_Bakery/Produce_Islands" unique_id=60431714 instance=ExtResource("P_Produce")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, 0, -44)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56.367046, 0, -44)
 
 [node name="ProduceTable_10" parent="NavigationRegion3D/Interior/Grocery_Produce_Bakery/Produce_Islands" unique_id=132446712 instance=ExtResource("P_Produce")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, 0, -36)
@@ -1672,10 +1672,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8951035, 0, 50.371735)
 
 [node name="LaserCamera" parent="NavigationRegion3D/Interior" unique_id=1524528257 instance=ExtResource("41_r2yec")]
 transform = Transform3D(-0.52937615, -0.51242435, 0.67615217, 0.1710709, 0.71614105, 0.6766654, -0.8309605, 0.4738807, -0.29144716, -17.176313, 8.83208, 67.27702)
+ScanSpeed = 2.0
 OnlyActiveInBattlePhase = false
 
 [node name="LaserCamera2" parent="NavigationRegion3D/Interior" unique_id=784015925 instance=ExtResource("41_r2yec")]
 transform = Transform3D(-0.072424695, 0.9534076, -0.29286236, 0.2328699, 0.3016821, 0.92453164, 0.9698073, -0.0012398962, -0.24386911, -28.464117, 8.83208, 67.27702)
+ScanSpeed = 2.0
 OnlyActiveInBattlePhase = false
 
 [node name="BaseballBat" parent="NavigationRegion3D/Interior" unique_id=2045812311 instance=ExtResource("48_j3urm")]

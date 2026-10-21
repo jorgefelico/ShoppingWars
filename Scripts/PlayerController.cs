@@ -81,6 +81,16 @@ public partial class PlayerController : CharacterBody3D, IDamageable
     private FastNoiseLite _shakeNoise;
     private float _shakeTime = 0f;
     public bool IsRunning { get; private set; } = false;
+    [Export] public CollisionShape3D PlayerCollider { get; private set; }
+    public bool IsSliding { get; private set; } = false;
+    public bool IsCrouching { get; private set; } = false;
+    private float _slideTimer = 0f;
+    private const float MaxSlideDuration = 0.85f;
+    private Vector3 _slideDirection = Vector3.Zero;
+    private float _slideSpeed = 0f;
+    private float _slipTimer = 0f;
+    private Vector3 _slipVelocity = Vector3.Zero;
+    private float _slideCameraRoll = 0f;
     public Product HeldItem { get; private set; }
     private float _throwCooldownTimer = 0f;
     public float ThrowCooldownRemaining => _throwCooldownTimer;
@@ -89,6 +99,8 @@ public partial class PlayerController : CharacterBody3D, IDamageable
     private Control _potatoAmmoWidget;
     private Label _potatoAmmoCountLabel;
     private Label _potatoAmmoHintLabel;
+    private PushableCart _currentPushedCart;
+    public PushableCart CurrentPushedCart => _currentPushedCart;
     IInteractable _highlightedItem;
     bool InputDisabled = false;
     public bool IsSpectating { get; private set; } = false;
@@ -157,6 +169,7 @@ public partial class PlayerController : CharacterBody3D, IDamageable
         UpdateCharacterModelRotation();
         if (Health == null) Health = GetNodeOrNull<Health>("Health");
         if (Inventory == null) Inventory = GetNodeOrNull<Inventory>("Inventory");
+        if (PlayerCollider == null) PlayerCollider = GetNodeOrNull<CollisionShape3D>("CollisionShape3D");
 
         _playerAudio = GetNodeOrNull<PlayerAudio>("PlayerAudio");
         if (_playerAudio == null)
@@ -990,9 +1003,46 @@ public partial class PlayerController : CharacterBody3D, IDamageable
         if (InputDisabled) return;
         if (!Input.IsActionJustPressed("interact")) return;
 
+        if (_currentPushedCart != null)
+        {
+            ReleasePushedCart(shoveImpulse: true);
+            return;
+        }
+
         if (RayCast.GetCollider() is IInteractable interactable)
         {
             interactable.Interact(this);
+        }
+    }
+
+    public void OnCartGrabbed(PushableCart cart)
+    {
+        _currentPushedCart = cart;
+    }
+
+    public void OnCartReleased()
+    {
+        _currentPushedCart = null;
+    }
+
+    public void ReleasePushedCart(bool shoveImpulse = false)
+    {
+        if (_currentPushedCart != null && GodotObject.IsInstanceValid(_currentPushedCart))
+        {
+            Vector3 shove = Vector3.Zero;
+            if (shoveImpulse && Head != null)
+            {
+                Vector3 forward = -Head.GlobalBasis.Z;
+                forward.Y = 0;
+                shove = forward.Normalized() * 11.5f;
+            }
+            var cart = _currentPushedCart;
+            _currentPushedCart = null;
+            cart.Release(shove);
+        }
+        else
+        {
+            _currentPushedCart = null;
         }
     }
 
@@ -1186,42 +1236,161 @@ public partial class PlayerController : CharacterBody3D, IDamageable
 
         if (Input.IsActionJustPressed("jump") && IsOnFloor())
         {
+            if (_currentPushedCart != null)
+            {
+                ReleasePushedCart(shoveImpulse: true);
+            }
             Velocity = new Vector3(Velocity.X, JumpVelocity * JumpModifier, Velocity.Z);
             _playerAudio?.PlayJump();
+            if (IsSliding)
+            {
+                IsSliding = false;
+                if (Multiplayer.HasMultiplayerPeer())
+                {
+                    Rpc(nameof(RpcSyncSlideState), false);
+                }
+            }
         }
 
-        Vector2 movementAxis = Input.GetVector("move_left", "move_right", "move_back", "move_forward");
-        Vector3 direction = new Vector3(movementAxis.X, 0, -movementAxis.Y);
-        Vector3 worldDir = Head.GlobalBasis * direction;
-        float perkSpeedMultiplier = (CurrentPerk == PlayerPerk.SpeedDemon) ? 1.20f : 1.0f;
-        Vector3 target = worldDir * WalkSpeed * SpeedModifier * perkSpeedMultiplier * (IsRunning ? RunMultiplier : 1);
-        float newX = Mathf.MoveToward(Velocity.X, target.X, Accel * (float)delta);
-        float newZ = Mathf.MoveToward(Velocity.Z, target.Z, Accel * (float)delta);
-        if (movementAxis != Vector2.Zero)
+        // --- Slip Handling (Banana peel / soap puddle) ---
+        if (_slipTimer > 0f)
         {
-            Velocity = new Vector3(newX, Velocity.Y, newZ);
+            if (_currentPushedCart != null)
+            {
+                ReleasePushedCart(shoveImpulse: false);
+            }
+            _slipTimer -= (float)delta;
+            Velocity = new Vector3(_slipVelocity.X, Velocity.Y, _slipVelocity.Z);
+            _slipVelocity = _slipVelocity.MoveToward(Vector3.Zero, 12.0f * (float)delta);
+            if (_slipTimer <= 0f)
+            {
+                IsSliding = false;
+                _slideCameraRoll = 0f;
+                if (Multiplayer.HasMultiplayerPeer())
+                {
+                    Rpc(nameof(RpcSyncSlideState), false);
+                }
+            }
         }
         else
         {
-            float effectiveFriction = Friction * FrictionModifier;
-            newX = Mathf.MoveToward(Velocity.X, 0, effectiveFriction * (float)delta);
-            newZ = Mathf.MoveToward(Velocity.Z, 0, effectiveFriction * (float)delta);
-            Velocity = new Vector3(newX, Velocity.Y, newZ);
+            // --- Crouch & Slide Input Handling ---
+            bool crouchPressed = Input.IsActionJustPressed("crouch");
+            bool crouchHeld = Input.IsActionPressed("crouch");
+
+            // Powerslide trigger: sprinting on floor with momentum and tap crouch
+            float horizSpeedSq = Velocity.X * Velocity.X + Velocity.Z * Velocity.Z;
+            if (crouchPressed && IsOnFloor() && IsRunning && horizSpeedSq > 8.0f && !IsSliding)
+            {
+                if (_currentPushedCart != null)
+                {
+                    ReleasePushedCart(shoveImpulse: false);
+                }
+                IsSliding = true;
+                _slideTimer = MaxSlideDuration;
+                _slideDirection = new Vector3(Velocity.X, 0, Velocity.Z).Normalized();
+                float perkSpeedMultiplier = (CurrentPerk == PlayerPerk.SpeedDemon) ? 1.20f : 1.0f;
+                _slideSpeed = WalkSpeed * RunMultiplier * perkSpeedMultiplier * 1.35f;
+                _playerAudio?.PlaySlide();
+                _cameraTrauma = Mathf.Clamp(_cameraTrauma + 0.08f, 0f, 1f);
+                if (Multiplayer.HasMultiplayerPeer())
+                {
+                    Rpc(nameof(RpcSyncSlideState), true);
+                }
+            }
+
+            if (IsSliding)
+            {
+                _slideTimer -= (float)delta;
+                _slideSpeed = Mathf.MoveToward(_slideSpeed, 0f, 10.5f * FrictionModifier * (float)delta);
+                Velocity = new Vector3(_slideDirection.X * _slideSpeed, Velocity.Y, _slideDirection.Z * _slideSpeed);
+
+                // Cancel slide on jumping or coming to a near stop
+                if (_slideTimer <= 0f || _slideSpeed < 1.4f || !IsOnFloor())
+                {
+                    IsSliding = false;
+                    if (Multiplayer.HasMultiplayerPeer())
+                    {
+                        Rpc(nameof(RpcSyncSlideState), false);
+                    }
+                }
+            }
+            else
+            {
+                IsCrouching = crouchHeld && IsOnFloor();
+            }
         }
+
+        Vector2 movementAxis = Input.GetVector("move_left", "move_right", "move_back", "move_forward");
+        if (!IsSliding && _slipTimer <= 0f)
+        {
+            Vector3 direction = new Vector3(movementAxis.X, 0, -movementAxis.Y);
+            Vector3 worldDir = Head.GlobalBasis * direction;
+            float perkSpeedMultiplier = (CurrentPerk == PlayerPerk.SpeedDemon) ? 1.20f : 1.0f;
+            float crouchMult = IsCrouching ? 0.52f : 1.0f;
+            float cartSpeedMult = (_currentPushedCart != null) ? 1.25f : 1.0f;
+            Vector3 target = worldDir * WalkSpeed * SpeedModifier * perkSpeedMultiplier * crouchMult * cartSpeedMult * (IsRunning ? RunMultiplier : 1);
+            float newX = Mathf.MoveToward(Velocity.X, target.X, Accel * (float)delta);
+            float newZ = Mathf.MoveToward(Velocity.Z, target.Z, Accel * (float)delta);
+            if (movementAxis != Vector2.Zero)
+            {
+                Velocity = new Vector3(newX, Velocity.Y, newZ);
+            }
+            else
+            {
+                float effectiveFriction = Friction * FrictionModifier;
+                newX = Mathf.MoveToward(Velocity.X, 0, effectiveFriction * (float)delta);
+                newZ = Mathf.MoveToward(Velocity.Z, 0, effectiveFriction * (float)delta);
+                Velocity = new Vector3(newX, Velocity.Y, newZ);
+            }
+        }
+
         MoveAndSlide();
 
-        // Push dynamic physics bodies (e.g. dropped products on the floor, physics props)
+        // Dynamic head/camera height for Powerslide and Crouch (duck under flying items)
+        float targetHeadY = (IsSliding) ? 0.22f : (IsCrouching ? 0.35f : 0.70f);
+        if (Head != null)
+        {
+            Vector3 headPos = Head.Position;
+            headPos.Y = Mathf.Lerp(headPos.Y, targetHeadY, (float)delta * 14.0f);
+            Head.Position = headPos;
+        }
+
+        // Adjust collider shape during crouch/slide so bullets and items fly over
+        if (PlayerCollider != null)
+        {
+            Vector3 targetScale = (IsSliding || IsCrouching) ? new Vector3(1f, 0.52f, 1f) : Vector3.One;
+            Vector3 targetPos = (IsSliding || IsCrouching) ? new Vector3(0f, -0.44f, 0f) : Vector3.Zero;
+            PlayerCollider.Scale = PlayerCollider.Scale.Lerp(targetScale, (float)delta * 14.0f);
+            PlayerCollider.Position = PlayerCollider.Position.Lerp(targetPos, (float)delta * 14.0f);
+        }
+
+        // Push dynamic physics bodies & Slide Tackle
         for (int i = 0; i < GetSlideCollisionCount(); i++)
         {
             KinematicCollision3D col = GetSlideCollision(i);
-            if (col.GetCollider() is RigidBody3D rb && !rb.Freeze)
+            var collider = col.GetCollider();
+
+            // Slide-kick tackle on other players or enemies
+            if (IsSliding && collider is IDamageable victim && victim != (IDamageable)this)
+            {
+                victim.TakeDamage(18, this);
+                FloatingDamageNumber.SpawnText(this, col.GetPosition() + Vector3.Up * 0.45f, "SLIDE TACKLE!", UITheme.ActionRed, 42);
+                if (collider is CharacterBody3D cb)
+                {
+                    cb.Velocity += _slideDirection * 8.0f;
+                }
+            }
+
+            if (collider is RigidBody3D rb && !rb.Freeze)
             {
                 Vector3 pushDir = -col.GetNormal();
                 pushDir.Y = 0;
                 if (pushDir.LengthSquared() > 0.001f)
                 {
                     pushDir = pushDir.Normalized();
-                    float pushForce = Mathf.Clamp(Velocity.Length() * 2.0f, 2.0f, 15.0f);
+                    float forceMult = IsSliding ? 18.0f : 2.0f;
+                    float pushForce = Mathf.Clamp(Velocity.Length() * forceMult, 2.0f, 25.0f);
                     rb.ApplyImpulse(pushDir * pushForce, col.GetPosition() - rb.GlobalPosition);
                 }
             }
@@ -1230,9 +1399,9 @@ public partial class PlayerController : CharacterBody3D, IDamageable
         if (AnimTree != null)
         {
             float targetBlend = 0.0f;
-            if (movementAxis != Vector2.Zero)
+            if (movementAxis != Vector2.Zero || IsSliding)
             {
-                targetBlend = IsRunning ? 1.0f : 0.5f;
+                targetBlend = (IsRunning || IsSliding) ? 1.0f : 0.5f;
             }
             float currentBlend = (float)AnimTree.Get("parameters/blend_position");
             float newBlend = Mathf.MoveToward(currentBlend, targetBlend, (float)delta * 6.0f);
@@ -1250,11 +1419,11 @@ public partial class PlayerController : CharacterBody3D, IDamageable
         _wasOnFloor = IsOnFloor();
         _lastVerticalVelocity = Velocity.Y;
 
-        // Dynamic footstep audio
-        if (IsOnFloor() && movementAxis != Vector2.Zero)
+        // Dynamic footstep audio (suppressed during powerslide)
+        if (IsOnFloor() && movementAxis != Vector2.Zero && !IsSliding && _slipTimer <= 0f)
         {
             _stepTimer += (float)delta;
-            float stepInterval = IsRunning ? 0.28f : 0.42f;
+            float stepInterval = IsRunning ? 0.28f : (IsCrouching ? 0.55f : 0.42f);
             if (_stepTimer >= stepInterval)
             {
                 _stepTimer = 0f;
@@ -1270,9 +1439,17 @@ public partial class PlayerController : CharacterBody3D, IDamageable
         if (Camera != null && IsMultiplayerAuthority())
         {
             float targetFov = 75.0f;
-            if (IsRunning && movementAxis != Vector2.Zero && IsOnFloor())
+            if (IsSliding)
+            {
+                targetFov = 88.0f;
+            }
+            else if (IsRunning && movementAxis != Vector2.Zero && IsOnFloor())
             {
                 targetFov = 85.0f;
+            }
+            else if (IsCrouching)
+            {
+                targetFov = 70.0f;
             }
             if (SpeedModifier > 1.2f)
             {
@@ -2155,6 +2332,7 @@ public partial class PlayerController : CharacterBody3D, IDamageable
             {
                 ManagerAnnouncer.Instance.AnnounceHomeRun(PlayerName);
             }
+            GameManager.Instance?.RecordHomeRun(PlayerName);
 
             Rpc(nameof(RpcBatProjectile), bestBatTarget.GetPath(), newVelocity, isBat, isMetalTool, popupText);
         }
@@ -2441,6 +2619,7 @@ public partial class PlayerController : CharacterBody3D, IDamageable
     {
         if (Money < amount) return false;
         Money -= amount;
+        GameManager.Instance?.RecordCashSpent(PlayerName, amount);
         GD.Print($"[Store] Purchased item for ${amount}. Money remaining: ${Money}");
         return true;
     }
@@ -2530,6 +2709,12 @@ public partial class PlayerController : CharacterBody3D, IDamageable
 
         MatchKills++;
 
+        if (victim != null)
+        {
+            float dist = (victim.GlobalPosition - GlobalPosition).Length();
+            GameManager.Instance?.RecordKillDistance(PlayerName, dist);
+        }
+
         // Reward the killer: Heal 35 HP, bonus $50 cash, and 4s speed boost!
         Health?.Heal(35);
         AddMoney(50);
@@ -2564,6 +2749,28 @@ public partial class PlayerController : CharacterBody3D, IDamageable
         {
             RpcSyncElimination(killerName, victimName);
         }
+    }
+
+    public void RegisterKill(string victimName = "Opponent", float distance = 0f)
+    {
+        MatchKills++;
+        if (distance > 0f)
+        {
+            GameManager.Instance?.RecordKillDistance(PlayerName, distance);
+        }
+        Health?.Heal(35);
+        AddMoney(50);
+        SpeedModifier = 1.35f;
+        TriggerHitMarker(true);
+        FloatingDamageNumber.SpawnText(this, GlobalPosition + Vector3.Up * 1.5f, $"+$50 REWARD! K.O. {victimName}", UITheme.FreshGreen, 44);
+
+        GetTree().CreateTimer(4.0).Timeout += () =>
+        {
+            if (GodotObject.IsInstanceValid(this))
+            {
+                SpeedModifier = 1.0f;
+            }
+        };
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
@@ -2853,6 +3060,10 @@ public partial class PlayerController : CharacterBody3D, IDamageable
 
     private void OnPlayerDied()
     {
+        if (_currentPushedCart != null)
+        {
+            ReleasePushedCart(shoveImpulse: false);
+        }
         CollisionLayer = 0;
         CollisionMask = 0;
         GetNodeOrNull<CollisionShape3D>("CollisionShape3D")?.SetDeferred("disabled", true);
@@ -3011,5 +3222,26 @@ public partial class PlayerController : CharacterBody3D, IDamageable
                 }
             }
         }
+    }
+
+    public void TriggerFloorSlip(Vector3 slipDir)
+    {
+        if (_slipTimer > 0f) return;
+        _slipTimer = 1.15f;
+        IsSliding = true;
+        _slipVelocity = slipDir.Normalized() * WalkSpeed * RunMultiplier * 1.45f;
+        _playerAudio?.PlaySlip();
+        _cameraTrauma = Mathf.Clamp(_cameraTrauma + 0.35f, 0f, 1f);
+        FloatingDamageNumber.SpawnText(this, GlobalPosition + Vector3.Up * 1.1f, "WHOOPS! SLIPPED!", UITheme.FlyerYellow, 44);
+        if (Multiplayer.HasMultiplayerPeer())
+        {
+            Rpc(nameof(RpcSyncSlideState), true);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = false)]
+    private void RpcSyncSlideState(bool sliding)
+    {
+        IsSliding = sliding;
     }
 }

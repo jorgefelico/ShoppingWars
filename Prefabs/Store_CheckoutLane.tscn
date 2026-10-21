@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://c2ga4lsjsdn3d"]
 
+[ext_resource type="Script" path="res://Scripts/CashRegister.cs" id="1_reg_script"]
 [ext_resource type="Material" path="res://Materials/checkout_blue.tres" id="1_blue"]
 [ext_resource type="Material" path="res://Materials/shelf_dark.tres" id="2_dark"]
 [ext_resource type="Material" uid="uid://cw20jrehywe1q" path="res://Materials/clothing_rack_metal.tres" id="3_chrome"]
@@ -59,6 +60,7 @@ height = 0.22
 size = Vector3(1.2, 1.8, 4.5)
 
 [node name="CheckoutLane" type="StaticBody3D" unique_id=85570215]
+script = ExtResource("1_reg_script")
 
 [node name="CounterBase" type="MeshInstance3D" parent="." unique_id=1287666430]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)

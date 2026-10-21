@@ -147,7 +147,7 @@ layout_mode = 2
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 11
 text = "⚡ BLACKOUT! (18s) ⚡"
 horizontal_alignment = 1
 
@@ -157,7 +157,7 @@ theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 0.9)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 9
 text = "Store electrical grid failed! Emergency power active."
 horizontal_alignment = 1
 
@@ -180,13 +180,13 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="CardPanel" type="PanelContainer" parent="GameOverPanel/CenterContainer" unique_id=712894103]
-custom_minimum_size = Vector2(520, 340)
+custom_minimum_size = Vector2(440, 260)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 
 [node name="VBox" type="VBoxContainer" parent="GameOverPanel/CenterContainer/CardPanel" unique_id=712894104]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 10
 alignment = 1
 
 [node name="GameOverHeaderLabel" type="Label" parent="GameOverPanel/CenterContainer/CardPanel/VBox" unique_id=712894105]
@@ -195,7 +195,7 @@ theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 24
 text = "👑 VICTORY ROYALE 👑"
 horizontal_alignment = 1
 
@@ -205,7 +205,7 @@ theme_override_colors/font_color = Color(0.2, 1, 0.4, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 26
 text = "WINNER: PLAYER"
 horizontal_alignment = 1
 
@@ -215,14 +215,14 @@ theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 0.9)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 12
 text = "Last Shopper Standing in Shopping Wars!"
 horizontal_alignment = 1
 
 [node name="StatsDetailLabel" type="Label" parent="GameOverPanel/CenterContainer/CardPanel/VBox" unique_id=712894108]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 0.8)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 10
 text = "Shopping Wars Match Complete"
 horizontal_alignment = 1
 
@@ -231,22 +231,22 @@ layout_mode = 2
 
 [node name="ButtonContainer" type="HBoxContainer" parent="GameOverPanel/CenterContainer/CardPanel/VBox" unique_id=712894110]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 16
 alignment = 1
 
 [node name="PlayAgainButton" type="Button" parent="GameOverPanel/CenterContainer/CardPanel/VBox/ButtonContainer" unique_id=712894111]
-custom_minimum_size = Vector2(190, 44)
+custom_minimum_size = Vector2(170, 36)
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_restart_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_restart_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_restart_pressed")
 text = "🔄 RESTART MATCH"
 
 [node name="MainMenuButton" type="Button" parent="GameOverPanel/CenterContainer/CardPanel/VBox/ButtonContainer" unique_id=712894112]
-custom_minimum_size = Vector2(190, 44)
+custom_minimum_size = Vector2(170, 36)
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_menu_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_menu_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_menu_pressed")

@@ -64,28 +64,28 @@ public partial class SpectatorHUD : CanvasLayer
         if (TitleLabel != null)
         {
             TitleLabel.Modulate = Colors.White;
-            UITheme.FormatComicLabel(TitleLabel, UITheme.TitleFont, 36, UITheme.ActionRed, UITheme.InkBlack, 6, UITheme.InkBlack, new Vector2I(3, 3));
+            UITheme.FormatComicLabel(TitleLabel, UITheme.TitleFont, 20, UITheme.ActionRed, UITheme.InkBlack, 4, UITheme.InkBlack, new Vector2I(2, 2));
         }
 
         if (SpectatingLabel != null)
         {
             SpectatingLabel.Modulate = Colors.White;
-            UITheme.FormatComicLabel(SpectatingLabel, UITheme.BodyFont, 20, UITheme.ElectricCyan, UITheme.InkBlack, 4, UITheme.InkBlack, new Vector2I(2, 2));
+            UITheme.FormatComicLabel(SpectatingLabel, UITheme.BodyFont, 13, UITheme.ElectricCyan, UITheme.InkBlack, 3, UITheme.InkBlack, new Vector2I(1, 1));
         }
 
         if (HintLabel != null)
         {
-            UITheme.FormatComicLabel(HintLabel, UITheme.BodyFont, 14, UITheme.PaperCream, UITheme.InkBlack, 3);
+            UITheme.FormatComicLabel(HintLabel, UITheme.BodyFont, 10, UITheme.PaperCream, UITheme.InkBlack, 2);
         }
 
         if (PrevButton != null)
         {
-            UITheme.ApplyArcadeButton(PrevButton, UITheme.ElectricCyan, fontSize: 15);
+            UITheme.ApplyArcadeButton(PrevButton, UITheme.ElectricCyan, fontSize: 12);
         }
 
         if (NextButton != null)
         {
-            UITheme.ApplyArcadeButton(NextButton, UITheme.ElectricCyan, fontSize: 15);
+            UITheme.ApplyArcadeButton(NextButton, UITheme.ElectricCyan, fontSize: 12);
         }
     }
 

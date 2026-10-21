@@ -1,6 +1,12 @@
 [gd_scene format=3 uid="uid://ckjmt42snx4yu"]
 
 [ext_resource type="PackedScene" uid="uid://dnhqh1v8kwbtw" path="res://Models/freezer.glb" id="1_03uga"]
+[ext_resource type="Material" uid="uid://b3qxmiqcvfefc" path="res://Materials/shelf_metal.tres" id="2_metal"]
+[ext_resource type="Script" uid="uid://cmgbltxdot2n5" path="res://Scripts/ProceduralShelfFiller.cs" id="3_filler"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_Cooler_Shelf"]
+material = ExtResource("2_metal")
+size = Vector3(1.85, 0.03, 0.5)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y1t4u"]
 albedo_color = Color(1, 1, 1, 0)
@@ -84,5 +90,21 @@ light_color = Color(1.353256, 1.353256, 1.353256, 1)
 light_energy = 3.0
 area_range = 0.5
 area_size = Vector2(0.009, 1.7)
+
+[node name="CoolerShelf_1" type="MeshInstance3D" parent="." unique_id=719054701]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, -0.08)
+mesh = SubResource("BoxMesh_Cooler_Shelf")
+
+[node name="CoolerShelf_2" type="MeshInstance3D" parent="." unique_id=719054702]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, -0.08)
+mesh = SubResource("BoxMesh_Cooler_Shelf")
+
+[node name="CoolerShelf_3" type="MeshInstance3D" parent="." unique_id=719054703]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, -0.08)
+mesh = SubResource("BoxMesh_Cooler_Shelf")
+
+[node name="ShelfFiller" type="Node3D" parent="." unique_id=719054704]
+script = ExtResource("3_filler")
+Category = 4
 
 [editable path="freezer"]

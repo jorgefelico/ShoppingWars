@@ -473,7 +473,7 @@ public partial class Groomba : PatrolEnemy
     public static void NotifyDisturbance(Product product, Vector3 impactPos, PlayerController thrower)
     {
         if (GameManager.Instance != null && GameManager.Instance.CurrentPhase != GamePhase.BattleRoyale) return;
-        var scene = product.GetTree()?.CurrentScene;
+        var scene = product?.GetTree()?.CurrentScene;
         if (scene == null) return;
 
         foreach (Node node in product.GetTree().GetNodesInGroup("Groombas"))
@@ -481,6 +481,21 @@ public partial class Groomba : PatrolEnemy
             if (node is Groomba groomba && GodotObject.IsInstanceValid(groomba) && !groomba.IsDestroyed)
             {
                 groomba.OnDisturbanceHeard(product, impactPos, thrower);
+            }
+        }
+    }
+
+    public static void NotifyDisturbance(Node context, Vector3 impactPos, PlayerController thrower)
+    {
+        if (context == null) return;
+        var tree = context.GetTree();
+        if (tree == null) return;
+
+        foreach (Node node in tree.GetNodesInGroup("Groombas"))
+        {
+            if (node is Groomba groomba && GodotObject.IsInstanceValid(groomba) && !groomba.IsDestroyed)
+            {
+                groomba.OnDisturbanceHeard(null, impactPos, thrower);
             }
         }
     }
@@ -992,6 +1007,10 @@ public partial class Groomba : PatrolEnemy
 
         if (Health.IsDead)
         {
+            if (source is PlayerController killerPlayer)
+            {
+                GameManager.Instance?.RecordHazardKilled(killerPlayer.PlayerName);
+            }
             Die();
             return;
         }

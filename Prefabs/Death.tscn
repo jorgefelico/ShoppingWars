@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b0t48eul7ppob"]
 
-[ext_resource type="Script" uid="uid://d3xspectator1" path="res://Scripts/SpectatorHUD.cs" id="1_spec"]
+[ext_resource type="Script" path="res://Scripts/SpectatorHUD.cs" id="1_spec"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner"]
 bg_color = Color(0, 0, 0, 0.6)

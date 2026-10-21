@@ -1169,6 +1169,14 @@ public partial class PossessedCart : CharacterBody3D, IDamageable, IPatrol
         }
     }
 
+    public void SetTarget(Vector3 target)
+    {
+        if (NavAgent != null)
+        {
+            NavAgent.TargetPosition = target;
+        }
+    }
+
     #endregion
 
     #region Perception & Senses
@@ -1288,6 +1296,7 @@ public partial class PossessedCart : CharacterBody3D, IDamageable, IPatrol
         if (killer != null && GodotObject.IsInstanceValid(killer))
         {
             killer.AddMoney(50);
+            GameManager.Instance?.RecordHazardKilled(killer.PlayerName);
             FloatingDamageNumber.SpawnText(killer, killer.GlobalPosition + Vector3.Up * 1.8f, "CARTSFERATU KILLED! +$50", new Color(1.0f, 0.85f, 0.1f), 48);
         }
 

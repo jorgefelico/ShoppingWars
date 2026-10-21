@@ -92,7 +92,7 @@ public partial class Product : RigidBody3D, IInteractable
             {
                 ImpactEffect = _cachedWatermelonSplatter;
             }
-            else if (IsFruitProduct())
+            else if (IsFruitProduct() && !IsBananaProduct())
             {
                 ImpactEffect = _cachedFruitSplatter;
             }
@@ -320,7 +320,23 @@ public partial class Product : RigidBody3D, IInteractable
     private void SpawnSpecializedSplatter(Vector3 spawnPos)
     {
         string pName = (DisplayName != null && !string.IsNullOrEmpty(DisplayName.ToString())) ? DisplayName.ToString() : Name.ToString();
-        if (pName.Contains("Bleach", System.StringComparison.OrdinalIgnoreCase) || pName.Contains("Detergent", System.StringComparison.OrdinalIgnoreCase))
+        if (pName.Contains("Propane", System.StringComparison.OrdinalIgnoreCase))
+        {
+            SpecialSplatters.SpawnExplosion(this, spawnPos, Thrower);
+        }
+        else if (pName.Contains("Extinguisher", System.StringComparison.OrdinalIgnoreCase))
+        {
+            SpecialSplatters.SpawnSmokeScreen(this, spawnPos);
+        }
+        else if (pName.Contains("Boombox", System.StringComparison.OrdinalIgnoreCase))
+        {
+            BoomboxLure.Spawn(this, spawnPos);
+        }
+        else if (IsBananaProduct())
+        {
+            BananaPeel.Spawn(this, spawnPos);
+        }
+        else if (pName.Contains("Bleach", System.StringComparison.OrdinalIgnoreCase) || pName.Contains("Detergent", System.StringComparison.OrdinalIgnoreCase))
         {
             SpecialSplatters.SpawnSoap(this, spawnPos);
         }
@@ -340,6 +356,12 @@ public partial class Product : RigidBody3D, IInteractable
         {
             CombatHitEffect.Spawn(this, spawnPos);
         }
+    }
+
+    public bool IsBananaProduct()
+    {
+        string name = (DisplayName != null && !string.IsNullOrEmpty(DisplayName.ToString())) ? DisplayName.ToString() : Name.ToString();
+        return name.Contains("Banana", System.StringComparison.OrdinalIgnoreCase);
     }
 
     public bool IsFruitProduct()

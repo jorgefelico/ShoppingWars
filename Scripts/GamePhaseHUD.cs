@@ -19,6 +19,7 @@ public partial class GamePhaseHUD : CanvasLayer
     [Export] private Button MainMenuButton;
 
     private static GamePhaseHUD _instance;
+    private HBoxContainer _accoladesContainer;
     public static GamePhaseHUD Instance
     {
         get => GodotObject.IsInstanceValid(_instance) ? _instance : null;
@@ -85,19 +86,19 @@ public partial class GamePhaseHUD : CanvasLayer
         _killFeedLabel.Size = new Vector2(300, 40);
         _killFeedLabel.AddThemeColorOverride("font_color", new Color(1.0f, 0.85f, 0.2f));
         _killFeedLabel.AddThemeColorOverride("font_outline_color", Colors.Black);
-        _killFeedLabel.AddThemeConstantOverride("outline_size", 4);
-        _killFeedLabel.AddThemeFontSizeOverride("font_size", 16);
+        _killFeedLabel.AddThemeConstantOverride("outline_size", 3);
+        _killFeedLabel.AddThemeFontSizeOverride("font_size", 11);
         _killFeedLabel.Visible = false;
         AddChild(_killFeedLabel);
 
         _bountyHUDLabel = new Label();
         _bountyHUDLabel.Name = "BountyHUDLabel";
-        _bountyHUDLabel.Position = new Vector2(20, 105);
-        _bountyHUDLabel.Size = new Vector2(500, 35);
+        _bountyHUDLabel.Position = new Vector2(20, 85);
+        _bountyHUDLabel.Size = new Vector2(400, 28);
         _bountyHUDLabel.AddThemeColorOverride("font_color", new Color(1.0f, 0.85f, 0.1f));
         _bountyHUDLabel.AddThemeColorOverride("font_outline_color", Colors.Black);
-        _bountyHUDLabel.AddThemeConstantOverride("outline_size", 4);
-        _bountyHUDLabel.AddThemeFontSizeOverride("font_size", 15);
+        _bountyHUDLabel.AddThemeConstantOverride("outline_size", 3);
+        _bountyHUDLabel.AddThemeFontSizeOverride("font_size", 11);
         _bountyHUDLabel.Visible = false;
         AddChild(_bountyHUDLabel);
 
@@ -108,9 +109,9 @@ public partial class GamePhaseHUD : CanvasLayer
 
         if (MoneyLabel != null)
         {
-            MoneyLabel.AddThemeFontSizeOverride("font_size", 28);
+            MoneyLabel.AddThemeFontSizeOverride("font_size", 12);
             MoneyLabel.AddThemeColorOverride("font_outline_color", Colors.Black);
-            MoneyLabel.AddThemeConstantOverride("outline_size", 6);
+            MoneyLabel.AddThemeConstantOverride("outline_size", 3);
         }
 
         if (GameOverPanel != null)
@@ -150,28 +151,28 @@ public partial class GamePhaseHUD : CanvasLayer
         // 1. Format Marquee Header
         if (PhaseLabel != null)
         {
-            UITheme.FormatComicLabel(PhaseLabel, UITheme.TitleFont, 18, UITheme.FlyerYellow, UITheme.InkBlack, 3, UITheme.InkBlack, new Vector2I(2, 2));
+            UITheme.FormatComicLabel(PhaseLabel, UITheme.TitleFont, 12, UITheme.FlyerYellow, UITheme.InkBlack, 2, UITheme.InkBlack, new Vector2I(1, 1));
         }
 
         if (TimerLabel != null)
         {
-            UITheme.FormatComicLabel(TimerLabel, UITheme.TitleFont, 16, UITheme.ElectricCyan, UITheme.InkBlack, 3);
+            UITheme.FormatComicLabel(TimerLabel, UITheme.TitleFont, 12, UITheme.ElectricCyan, UITheme.InkBlack, 2);
         }
 
         if (MoneyLabel != null)
         {
-            UITheme.FormatComicLabel(MoneyLabel, UITheme.BodyFont, 15, UITheme.GoldCash, UITheme.InkBlack, 3, UITheme.InkBlack, new Vector2I(1, 1));
+            UITheme.FormatComicLabel(MoneyLabel, UITheme.BodyFont, 11, UITheme.GoldCash, UITheme.InkBlack, 2, UITheme.InkBlack, new Vector2I(1, 1));
         }
 
         // Add comic panel background to top header container
         var topVBox = GetNodeOrNull<VBoxContainer>("VBoxContainer");
         if (topVBox != null && GetNodeOrNull("TopHeaderPanel") == null)
         {
-            topVBox.OffsetTop = 8;
-            topVBox.OffsetBottom = 54;
-            topVBox.OffsetLeft = -190;
-            topVBox.OffsetRight = 190;
-            topVBox.AddThemeConstantOverride("separation", 2);
+            topVBox.OffsetTop = 5;
+            topVBox.OffsetBottom = 38;
+            topVBox.OffsetLeft = -160;
+            topVBox.OffsetRight = 160;
+            topVBox.AddThemeConstantOverride("separation", 1);
 
             _topHeaderPanel = new PanelContainer
             {
@@ -183,33 +184,33 @@ public partial class GamePhaseHUD : CanvasLayer
             _topHeaderPanel.AnchorRight = 0.5f;
             _topHeaderPanel.AnchorTop = 0f;
             _topHeaderPanel.AnchorBottom = 0f;
-            _topHeaderPanel.OffsetLeft = -200;
-            _topHeaderPanel.OffsetRight = 200;
-            _topHeaderPanel.OffsetTop = 6;
-            _topHeaderPanel.OffsetBottom = 58;
-            _topHeaderPanel.AddThemeStyleboxOverride("panel", UITheme.CreateComicCard(new Color(0.08f, 0.09f, 0.14f, 0.90f), UITheme.InkBlack, 8, 2, 3));
+            _topHeaderPanel.OffsetLeft = -170;
+            _topHeaderPanel.OffsetRight = 170;
+            _topHeaderPanel.OffsetTop = 4;
+            _topHeaderPanel.OffsetBottom = 40;
+            _topHeaderPanel.AddThemeStyleboxOverride("panel", UITheme.CreateComicCard(new Color(0.08f, 0.09f, 0.14f, 0.90f), UITheme.InkBlack, 7, 2, 2));
             AddChild(_topHeaderPanel);
             MoveChild(_topHeaderPanel, 0);
         }
 
         if (EventLabel != null)
         {
-            UITheme.FormatComicLabel(EventLabel, UITheme.TitleFont, 15, UITheme.ActionRed, UITheme.InkBlack, 3);
+            UITheme.FormatComicLabel(EventLabel, UITheme.TitleFont, 11, UITheme.ActionRed, UITheme.InkBlack, 2);
         }
 
         if (EventDescLabel != null)
         {
-            UITheme.FormatComicLabel(EventDescLabel, UITheme.BodyFont, 11, UITheme.PaperWhite, UITheme.InkBlack, 2);
+            UITheme.FormatComicLabel(EventDescLabel, UITheme.BodyFont, 9, UITheme.PaperWhite, UITheme.InkBlack, 1);
         }
 
         if (_killFeedLabel != null)
         {
-            UITheme.FormatComicLabel(_killFeedLabel, UITheme.BodyFont, 13, UITheme.FlyerYellow, UITheme.InkBlack, 2);
+            UITheme.FormatComicLabel(_killFeedLabel, UITheme.BodyFont, 10, UITheme.FlyerYellow, UITheme.InkBlack, 2);
         }
 
         if (_bountyHUDLabel != null)
         {
-            UITheme.FormatComicLabel(_bountyHUDLabel, UITheme.BodyFont, 13, UITheme.ClearanceOrange, UITheme.InkBlack, 2);
+            UITheme.FormatComicLabel(_bountyHUDLabel, UITheme.BodyFont, 10, UITheme.ClearanceOrange, UITheme.InkBlack, 2);
         }
 
         // Style Game Over panel elements
@@ -218,28 +219,28 @@ public partial class GamePhaseHUD : CanvasLayer
             var card = GameOverPanel.GetNodeOrNull<PanelContainer>("CenterContainer/CardPanel");
             if (card != null)
             {
-                card.AddThemeStyleboxOverride("panel", UITheme.CreateComicCard(UITheme.CardDark, UITheme.FlyerYellow, 14, 4, 10));
+                card.AddThemeStyleboxOverride("panel", UITheme.CreateComicCard(UITheme.CardDark, UITheme.FlyerYellow, 12, 3, 6));
             }
         }
 
         if (GameOverHeaderLabel != null)
         {
-            UITheme.FormatComicLabel(GameOverHeaderLabel, UITheme.TitleFont, 42, UITheme.FlyerYellow, UITheme.InkBlack, 6, UITheme.InkBlack, new Vector2I(4, 4));
+            UITheme.FormatComicLabel(GameOverHeaderLabel, UITheme.TitleFont, 24, UITheme.FlyerYellow, UITheme.InkBlack, 4, UITheme.InkBlack, new Vector2I(2, 2));
         }
 
         if (WinnerNameLabel != null)
         {
-            UITheme.FormatComicLabel(WinnerNameLabel, UITheme.TitleFont, 46, UITheme.FreshGreen, UITheme.InkBlack, 6);
+            UITheme.FormatComicLabel(WinnerNameLabel, UITheme.TitleFont, 28, UITheme.FreshGreen, UITheme.InkBlack, 4);
         }
 
         if (SubtitleLabel != null)
         {
-            UITheme.FormatComicLabel(SubtitleLabel, UITheme.BodyFont, 16, UITheme.PaperWhite, UITheme.InkBlack, 3);
+            UITheme.FormatComicLabel(SubtitleLabel, UITheme.BodyFont, 12, UITheme.PaperWhite, UITheme.InkBlack, 2);
         }
 
         if (StatsDetailLabel != null)
         {
-            UITheme.FormatComicLabel(StatsDetailLabel, UITheme.BodyFont, 13, UITheme.SubtitleGray, UITheme.InkBlack, 2);
+            UITheme.FormatComicLabel(StatsDetailLabel, UITheme.BodyFont, 10, UITheme.SubtitleGray, UITheme.InkBlack, 1);
         }
 
         if (PlayAgainButton != null)
@@ -291,23 +292,23 @@ public partial class GamePhaseHUD : CanvasLayer
         float targetHeight;
         if (hasEvent)
         {
-            targetHeight = 88f;
+            targetHeight = 56f;
         }
         else if (hasMoney)
         {
-            targetHeight = 66f;
+            targetHeight = 40f;
         }
         else
         {
-            targetHeight = 48f;
+            targetHeight = 26f;
         }
 
         var topVBox = GetNodeOrNull<VBoxContainer>("VBoxContainer");
         if (topVBox != null)
         {
-            topVBox.OffsetBottom = 8 + targetHeight;
+            topVBox.OffsetBottom = 5 + targetHeight;
         }
-        _topHeaderPanel.OffsetBottom = 6 + targetHeight;
+        _topHeaderPanel.OffsetBottom = 4 + targetHeight;
     }
 
     public override void _Process(double delta)
@@ -566,6 +567,15 @@ public partial class GamePhaseHUD : CanvasLayer
             }
         }
 
+        if (isGameOver)
+        {
+            RenderMatchAccolades();
+        }
+        else
+        {
+            if (_accoladesContainer != null) _accoladesContainer.Visible = false;
+        }
+
         if (PlayAgainButton != null)
         {
             PlayAgainButton.Visible = true;
@@ -596,6 +606,86 @@ public partial class GamePhaseHUD : CanvasLayer
                     PlayAgainButton.Disabled = true;
                 }
             }
+        }
+    }
+
+    private void RenderMatchAccolades()
+    {
+        if (GameOverPanel == null) return;
+        var vbox = GameOverPanel.GetNodeOrNull<VBoxContainer>("CenterContainer/CardPanel/VBox");
+        if (vbox == null) return;
+
+        if (_accoladesContainer == null)
+        {
+            _accoladesContainer = new HBoxContainer
+            {
+                Name = "AccoladesContainer",
+                Alignment = BoxContainer.AlignmentMode.Center
+            };
+            _accoladesContainer.AddThemeConstantOverride("separation", 12);
+            int idx = StatsDetailLabel != null ? StatsDetailLabel.GetIndex() + 1 : 3;
+            vbox.AddChild(_accoladesContainer);
+            vbox.MoveChild(_accoladesContainer, idx);
+        }
+
+        foreach (Node child in _accoladesContainer.GetChildren())
+        {
+            child.QueueFree();
+        }
+
+        var accolades = GameManager.Instance?.LastMatchAccolades;
+        if (accolades == null || accolades.Count == 0)
+        {
+            _accoladesContainer.Visible = false;
+            return;
+        }
+
+        _accoladesContainer.Visible = true;
+
+        foreach (var acc in accolades)
+        {
+            var card = new PanelContainer
+            {
+                CustomMinimumSize = new Vector2(165, 70)
+            };
+            card.AddThemeStyleboxOverride("panel", UITheme.CreateComicCard(
+                new Color(0.10f, 0.11f, 0.16f),
+                new Color(0.24f, 0.28f, 0.40f),
+                6, 2, 3
+            ));
+
+            var cardVbox = new VBoxContainer
+            {
+                Alignment = BoxContainer.AlignmentMode.Center
+            };
+            cardVbox.AddThemeConstantOverride("separation", 2);
+
+            var titleLbl = new Label
+            {
+                Text = $"{acc.Icon} {acc.Title}",
+                HorizontalAlignment = HorizontalAlignment.Center
+            };
+            UITheme.FormatComicLabel(titleLbl, UITheme.TitleFont, 11, UITheme.FlyerYellow, UITheme.InkBlack, 2);
+            cardVbox.AddChild(titleLbl);
+
+            var recipLbl = new Label
+            {
+                Text = acc.Recipient,
+                HorizontalAlignment = HorizontalAlignment.Center
+            };
+            UITheme.FormatComicLabel(recipLbl, UITheme.BodyFont, 11, UITheme.ElectricCyan, UITheme.InkBlack, 1);
+            cardVbox.AddChild(recipLbl);
+
+            var descLbl = new Label
+            {
+                Text = acc.Description,
+                HorizontalAlignment = HorizontalAlignment.Center
+            };
+            UITheme.FormatComicLabel(descLbl, UITheme.BodyFont, 8, UITheme.SubtitleGray, Colors.Transparent, 0);
+            cardVbox.AddChild(descLbl);
+
+            card.AddChild(cardVbox);
+            _accoladesContainer.AddChild(card);
         }
     }
 
@@ -1699,32 +1789,32 @@ public partial class GamePhaseHUD : CanvasLayer
         _intercomCard.Name = "IntercomCard";
         _intercomCard.MouseFilter = Control.MouseFilterEnum.Ignore;
         
-        // Centered horizontally, 640px wide, 95px tall
+        // Centered horizontally, compact announcement banner (460px wide, 56px tall)
         _intercomCard.SetAnchorsPreset(Control.LayoutPreset.TopWide);
         _intercomCard.AnchorLeft = 0.5f;
         _intercomCard.AnchorRight = 0.5f;
-        _intercomCard.OffsetLeft = -320;
-        _intercomCard.OffsetRight = 320;
-        _intercomCard.OffsetTop = -150; // Initially hidden above screen
-        _intercomCard.OffsetBottom = -50;
-        _intercomCard.CustomMinimumSize = new Vector2(640, 95);
+        _intercomCard.OffsetLeft = -230;
+        _intercomCard.OffsetRight = 230;
+        _intercomCard.OffsetTop = -90; // Initially hidden above screen
+        _intercomCard.OffsetBottom = -30;
+        _intercomCard.CustomMinimumSize = new Vector2(460, 56);
 
-        _intercomCard.AddThemeStyleboxOverride("panel", UITheme.CreateComicCard(UITheme.CardDark, UITheme.ClearanceOrange, 10, 3, 6));
+        _intercomCard.AddThemeStyleboxOverride("panel", UITheme.CreateComicCard(UITheme.CardDark, UITheme.ClearanceOrange, 8, 2, 4));
 
         var margin = new MarginContainer();
-        margin.AddThemeConstantOverride("margin_left", 12);
-        margin.AddThemeConstantOverride("margin_top", 8);
-        margin.AddThemeConstantOverride("margin_right", 14);
-        margin.AddThemeConstantOverride("margin_bottom", 8);
+        margin.AddThemeConstantOverride("margin_left", 8);
+        margin.AddThemeConstantOverride("margin_top", 4);
+        margin.AddThemeConstantOverride("margin_right", 10);
+        margin.AddThemeConstantOverride("margin_bottom", 4);
         _intercomCard.AddChild(margin);
 
         var hbox = new HBoxContainer();
-        hbox.AddThemeConstantOverride("separation", 14);
+        hbox.AddThemeConstantOverride("separation", 8);
         margin.AddChild(hbox);
 
         // Left column: Avatar portrait + Live badge
         var leftCol = new VBoxContainer();
-        leftCol.CustomMinimumSize = new Vector2(105, 80);
+        leftCol.CustomMinimumSize = new Vector2(80, 48);
         leftCol.Alignment = BoxContainer.AlignmentMode.Center;
         hbox.AddChild(leftCol);
 
@@ -1732,30 +1822,30 @@ public partial class GamePhaseHUD : CanvasLayer
         liveHBox.Alignment = BoxContainer.AlignmentMode.Center;
         _intercomLiveDot = new Label();
         _intercomLiveDot.Text = "🔴";
-        _intercomLiveDot.AddThemeFontSizeOverride("font_size", 12);
+        _intercomLiveDot.AddThemeFontSizeOverride("font_size", 9);
         liveHBox.AddChild(_intercomLiveDot);
 
         var liveLabel = new Label();
         liveLabel.Text = "PA LIVE";
-        UITheme.FormatComicLabel(liveLabel, UITheme.BodyFont, 11, UITheme.ActionRed, UITheme.InkBlack, 2);
+        UITheme.FormatComicLabel(liveLabel, UITheme.BodyFont, 9, UITheme.ActionRed, UITheme.InkBlack, 2);
         liveHBox.AddChild(liveLabel);
         leftCol.AddChild(liveHBox);
 
         var avatarPanel = new PanelContainer();
-        avatarPanel.AddThemeStyleboxOverride("panel", UITheme.CreateComicCard(UITheme.CardHeader, UITheme.ClearanceOrange, 6, 2, 2));
+        avatarPanel.AddThemeStyleboxOverride("panel", UITheme.CreateComicCard(UITheme.CardHeader, UITheme.ClearanceOrange, 4, 1, 1));
 
         _intercomAvatarLabel = new Label();
         _intercomAvatarLabel.Text = "🎙️ NORMAL";
         _intercomAvatarLabel.HorizontalAlignment = HorizontalAlignment.Center;
         _intercomAvatarLabel.VerticalAlignment = VerticalAlignment.Center;
-        UITheme.FormatComicLabel(_intercomAvatarLabel, UITheme.BodyFont, 12, UITheme.FlyerYellow, UITheme.InkBlack, 2);
+        UITheme.FormatComicLabel(_intercomAvatarLabel, UITheme.BodyFont, 9, UITheme.FlyerYellow, UITheme.InkBlack, 2);
         avatarPanel.AddChild(_intercomAvatarLabel);
         leftCol.AddChild(avatarPanel);
 
         var nameLabel = new Label();
         nameLabel.Text = "MR. HENDERSON";
         nameLabel.HorizontalAlignment = HorizontalAlignment.Center;
-        UITheme.FormatComicLabel(nameLabel, UITheme.BodyFont, 11, UITheme.FlyerYellow, UITheme.InkBlack, 2);
+        UITheme.FormatComicLabel(nameLabel, UITheme.BodyFont, 8, UITheme.FlyerYellow, UITheme.InkBlack, 2);
         leftCol.AddChild(nameLabel);
 
         // Right column: Channel header + Dialogue text
@@ -1766,13 +1856,13 @@ public partial class GamePhaseHUD : CanvasLayer
 
         var channelLabel = new Label();
         channelLabel.Text = "📻 STORE INTERCOM — GENERAL MANAGER";
-        UITheme.FormatComicLabel(channelLabel, UITheme.BodyFont, 11, UITheme.ElectricCyan, UITheme.InkBlack, 2);
+        UITheme.FormatComicLabel(channelLabel, UITheme.BodyFont, 8, UITheme.ElectricCyan, UITheme.InkBlack, 2);
         rightCol.AddChild(channelLabel);
 
         _intercomMessageLabel = new Label();
         _intercomMessageLabel.Text = "";
         _intercomMessageLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        UITheme.FormatComicLabel(_intercomMessageLabel, UITheme.BodyFont, 14, Colors.White, UITheme.InkBlack, 3);
+        UITheme.FormatComicLabel(_intercomMessageLabel, UITheme.BodyFont, 11, Colors.White, UITheme.InkBlack, 2);
         rightCol.AddChild(_intercomMessageLabel);
 
         _intercomCard.Visible = false;
@@ -1825,8 +1915,8 @@ public partial class GamePhaseHUD : CanvasLayer
         }
 
         _intercomCard.Visible = true;
-        _intercomCard.OffsetTop = -150;
-        _intercomCard.OffsetBottom = -50;
+        _intercomCard.OffsetTop = -90;
+        _intercomCard.OffsetBottom = -30;
 
         if (_intercomTween != null && _intercomTween.IsValid())
         {
@@ -1835,8 +1925,8 @@ public partial class GamePhaseHUD : CanvasLayer
 
         _intercomTween = CreateTween();
         _intercomTween.SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
-        _intercomTween.TweenProperty(_intercomCard, "offset_top", 110.0f, 0.35f);
-        _intercomTween.Parallel().TweenProperty(_intercomCard, "offset_bottom", 210.0f, 0.35f);
+        _intercomTween.TweenProperty(_intercomCard, "offset_top", 48.0f, 0.30f);
+        _intercomTween.Parallel().TweenProperty(_intercomCard, "offset_bottom", 106.0f, 0.30f);
     }
 
     private void HideIntercom()
@@ -1850,8 +1940,8 @@ public partial class GamePhaseHUD : CanvasLayer
 
         _intercomTween = CreateTween();
         _intercomTween.SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.In);
-        _intercomTween.TweenProperty(_intercomCard, "offset_top", -150.0f, 0.28f);
-        _intercomTween.Parallel().TweenProperty(_intercomCard, "offset_bottom", -50.0f, 0.28f);
+        _intercomTween.TweenProperty(_intercomCard, "offset_top", -90.0f, 0.25f);
+        _intercomTween.Parallel().TweenProperty(_intercomCard, "offset_bottom", -30.0f, 0.25f);
         _intercomTween.TweenCallback(Callable.From(() =>
         {
             if (_intercomCard != null) _intercomCard.Visible = false;

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b3f54rplox86w"]
 
-[ext_resource type="Script" uid="uid://ccm8g7y418fap" path="res://Scripts/Explosion.cs" id="1_expl_script"]
+[ext_resource type="Script" uid="uid://v1koa0ln1rd3" path="res://Scripts/Explosion.cs" id="1_expl_script"]
 [ext_resource type="Texture2D" uid="uid://c6nlef67t4fi6" path="res://Textures/particles/flame_01.png" id="2_flame"]
 [ext_resource type="Texture2D" uid="uid://msdwnuqh4v2n" path="res://Textures/particles/spark_01.png" id="3_spark"]
 [ext_resource type="Texture2D" uid="uid://dc5e8pin0lbvl" path="res://Textures/particles/smoke_04.png" id="4_smoke"]

@@ -50,6 +50,12 @@ public partial class LaserCamera : Area3D
     private float _lastSentBeamLength = 0f;
     private float _heartbeatTimer = 0f;
 
+    // Laser Audio Components
+    private AudioStreamPlayer3D _beamAudioPlayer;
+    private AudioStreamPlayer3D _lockOnAudioPlayer;
+    private AudioStreamPlayer3D _zapAudioPlayer;
+    private bool _wasTargetingPlayer = false;
+
     public bool IsActivePhase()
     {
         if (!OnlyActiveInBattlePhase || GameManager.Instance == null) return true;
@@ -60,7 +66,11 @@ public partial class LaserCamera : Area3D
     {
         if (_spotLight != null) _spotLight.Visible = active;
         if (_visionCone != null) _visionCone.Visible = active;
-        if (!active && _laser != null) _laser.Visible = false;
+        if (!active)
+        {
+            if (_laser != null) _laser.Visible = false;
+            if (_beamAudioPlayer != null && _beamAudioPlayer.Playing) _beamAudioPlayer.Stop();
+        }
     }
 
     private bool IsServer() => !Multiplayer.HasMultiplayerPeer() || Multiplayer.IsServer();
@@ -70,6 +80,7 @@ public partial class LaserCamera : Area3D
         BodyEntered += OnBodyEntered;
         BodyExited += OnBodyExited;
 
+        AddToGroup("LaserCameras");
         _spotLight ??= GetNodeOrNull<SpotLight3D>("SpotLight3D");
         _visionCone ??= GetNodeOrNull<MeshInstance3D>("VisionCone");
 
@@ -93,6 +104,22 @@ public partial class LaserCamera : Area3D
         {
             _laser.Visible = false;
         }
+
+        InitializeAudio();
+    }
+
+    private float _blindTimer = 0f;
+    public bool IsBlinded => _blindTimer > 0f;
+
+    public void BlindCamera(float duration)
+    {
+        _blindTimer = duration;
+        _currentTarget = null;
+        _wasTargetingPlayer = false;
+        _currentBeamLength = 0f;
+        if (_laser != null) _laser.Visible = false;
+        if (_beamAudioPlayer != null && _beamAudioPlayer.Playing) _beamAudioPlayer.Stop();
+        FloatingDamageNumber.SpawnText(this, GlobalPosition + Vector3.Down * 0.4f, "BLINDED!", new Color(0.7f, 0.7f, 0.7f), 38);
     }
 
     public override void _Process(double delta)
@@ -108,11 +135,12 @@ public partial class LaserCamera : Area3D
         Basis targetBasis = new Basis(_syncRotation);
         GlobalBasis = currentBasis.Slerp(targetBasis, rotLerpWeight).Orthonormalized();
 
-        // Update laser visuals on remote clients
+        // Update laser visuals and audio on remote clients
         if (_laser != null)
         {
-            _laser.Visible = active && _syncLaserActive;
-            if (active && _syncLaserActive && _syncBeamLength > 0f)
+            bool laserActive = active && _syncLaserActive;
+            _laser.Visible = laserActive;
+            if (laserActive && _syncBeamLength > 0f)
             {
                 if (_laser.Mesh is CylinderMesh cyl)
                 {
@@ -120,6 +148,18 @@ public partial class LaserCamera : Area3D
                 }
                 _laser.Position = new Vector3(0, -_syncBeamLength * 0.5f, 0);
                 _laser.Rotation = Vector3.Zero;
+
+                if (_beamAudioPlayer != null && !_beamAudioPlayer.Playing)
+                {
+                    _beamAudioPlayer.Play();
+                }
+            }
+            else
+            {
+                if (_beamAudioPlayer != null && _beamAudioPlayer.Playing)
+                {
+                    _beamAudioPlayer.Stop();
+                }
             }
         }
     }
@@ -134,11 +174,25 @@ public partial class LaserCamera : Area3D
         if (!active)
         {
             _currentTarget = null;
+            _wasTargetingPlayer = false;
             _currentBeamLength = 0f;
+            if (_beamAudioPlayer != null && _beamAudioPlayer.Playing) _beamAudioPlayer.Stop();
             if (ReturnToRest)
             {
                 GlobalBasis = GlobalBasis.Slerp(_initialTransform.Basis, (float)(delta * RestReturnSpeed));
             }
+            SyncToClients((float)delta);
+            return;
+        }
+
+        if (_blindTimer > 0f)
+        {
+            _blindTimer -= (float)delta;
+            _currentTarget = null;
+            _wasTargetingPlayer = false;
+            _currentBeamLength = 0f;
+            if (_laser != null) _laser.Visible = false;
+            if (_beamAudioPlayer != null && _beamAudioPlayer.Playing) _beamAudioPlayer.Stop();
             SyncToClients((float)delta);
             return;
         }
@@ -159,7 +213,9 @@ public partial class LaserCamera : Area3D
                 !HasLineOfSight(_currentTarget, out targetPos))
             {
                 _currentTarget = null;
+                _wasTargetingPlayer = false;
                 _currentBeamLength = 0f;
+                if (_beamAudioPlayer != null && _beamAudioPlayer.Playing) _beamAudioPlayer.Stop();
                 if (EnableScanning)
                 {
                     PickNewScanTarget();
@@ -208,10 +264,15 @@ public partial class LaserCamera : Area3D
         }
         else
         {
+            _wasTargetingPlayer = false;
             _currentBeamLength = 0f;
             if (_laser != null)
             {
                 _laser.Visible = false;
+            }
+            if (_beamAudioPlayer != null && _beamAudioPlayer.Playing)
+            {
+                _beamAudioPlayer.Stop();
             }
 
             if (EnableScanning)
@@ -292,6 +353,16 @@ public partial class LaserCamera : Area3D
 
     private void TrackPlayer(PlayerController player, Vector3 targetPos, double delta)
     {
+        if (!_wasTargetingPlayer)
+        {
+            _wasTargetingPlayer = true;
+            _lockOnAudioPlayer?.Play();
+            if (Multiplayer.HasMultiplayerPeer() && Multiplayer.IsServer())
+            {
+                Rpc(nameof(RpcPlayLockOn));
+            }
+        }
+
         // 1. Rotate the camera to face the player's chest
         Vector3 toTarget = (targetPos - GlobalPosition).Normalized();
         Vector3 up = Mathf.Abs(toTarget.Dot(Vector3.Up)) > 0.99f ? Vector3.Forward : Vector3.Up;
@@ -323,6 +394,11 @@ public partial class LaserCamera : Area3D
             _laser.Visible = true;
         }
 
+        if (_beamAudioPlayer != null && !_beamAudioPlayer.Playing)
+        {
+            _beamAudioPlayer.Play();
+        }
+
         _currentBeamLength = beamLength;
 
         // Apply damage server-side on an interval
@@ -333,6 +409,12 @@ public partial class LaserCamera : Area3D
             {
                 player.TakeDamage(DamageAmount, this);
                 _damageTimer = DamageInterval;
+
+                _zapAudioPlayer?.Play();
+                if (Multiplayer.HasMultiplayerPeer() && Multiplayer.IsServer())
+                {
+                    Rpc(nameof(RpcPlayLaserZap));
+                }
             }
         }
     }
@@ -374,6 +456,18 @@ public partial class LaserCamera : Area3D
         _syncBeamLength = beamLength;
     }
 
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = false)]
+    private void RpcPlayLockOn()
+    {
+        _lockOnAudioPlayer?.Play();
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = false)]
+    private void RpcPlayLaserZap()
+    {
+        _zapAudioPlayer?.Play();
+    }
+
     private void OnBodyEntered(Node3D body)
     {
         if (!IsServer()) return;
@@ -395,7 +489,9 @@ public partial class LaserCamera : Area3D
             if (_currentTarget == player)
             {
                 _currentTarget = null;
+                _wasTargetingPlayer = false;
                 _currentBeamLength = 0f;
+                if (_beamAudioPlayer != null && _beamAudioPlayer.Playing) _beamAudioPlayer.Stop();
                 if (EnableScanning)
                 {
                     PickNewScanTarget();
@@ -408,5 +504,168 @@ public partial class LaserCamera : Area3D
     {
         BodyEntered -= OnBodyEntered;
         BodyExited -= OnBodyExited;
+        if (_beamAudioPlayer != null && _beamAudioPlayer.Playing)
+        {
+            _beamAudioPlayer.Stop();
+        }
     }
+
+    #region Procedural Laser Audio Synthesis
+
+    private void InitializeAudio()
+    {
+        _beamAudioPlayer = new AudioStreamPlayer3D
+        {
+            Name = "LaserBeamAudio",
+            UnitSize = 10.0f,
+            MaxDistance = 35.0f,
+            VolumeDb = -4.0f,
+            Bus = "SFX"
+        };
+        _beamAudioPlayer.Stream = GenerateLaserBeamLoopWav();
+        AddChild(_beamAudioPlayer);
+
+        _lockOnAudioPlayer = new AudioStreamPlayer3D
+        {
+            Name = "LockOnAudio",
+            UnitSize = 12.0f,
+            MaxDistance = 38.0f,
+            VolumeDb = -1.0f,
+            Bus = "SFX"
+        };
+        _lockOnAudioPlayer.Stream = GenerateLockOnWav();
+        AddChild(_lockOnAudioPlayer);
+
+        _zapAudioPlayer = new AudioStreamPlayer3D
+        {
+            Name = "LaserZapAudio",
+            UnitSize = 14.0f,
+            MaxDistance = 38.0f,
+            VolumeDb = 2.0f,
+            Bus = "SFX"
+        };
+        _zapAudioPlayer.Stream = GenerateLaserZapWav();
+        AddChild(_zapAudioPlayer);
+    }
+
+    private static AudioStreamWav GenerateLaserBeamLoopWav()
+    {
+        const int sampleRate = 44100;
+        const float duration = 1.0f;
+        int sampleCount = (int)(sampleRate * duration);
+        byte[] data = new byte[sampleCount * 2];
+        var rng = new RandomNumberGenerator();
+
+        for (int i = 0; i < sampleCount; i++)
+        {
+            float t = (float)i / sampleRate;
+
+            // 120Hz power supply hum
+            float bassHum = Mathf.Sin(t * Mathf.Tau * 120.0f) * 0.35f;
+
+            // High frequency carrier tone modulated between 840Hz and 920Hz
+            float modFreq = 880.0f + Mathf.Sin(t * Mathf.Tau * 8.0f) * 40.0f;
+            float carrierTone = Mathf.Sin(t * Mathf.Tau * modFreq) * 0.40f;
+
+            // Sharp harmonic overtone
+            float harmonic = Mathf.Sin(t * Mathf.Tau * modFreq * 2.0f) * 0.15f;
+
+            // Sizzling electric plasma noise
+            float sizzleNoise = rng.RandfRange(-0.12f, 0.12f);
+
+            // Subtle 60Hz buzz pulse
+            float buzzGate = Mathf.Sin(t * Mathf.Tau * 60.0f) > 0.0f ? 1.0f : 0.6f;
+
+            float sample = Mathf.Clamp((bassHum + (carrierTone + harmonic) * buzzGate + sizzleNoise), -1.0f, 1.0f);
+            short val = (short)(sample * 32767f);
+            data[i * 2] = (byte)(val & 0xFF);
+            data[i * 2 + 1] = (byte)((val >> 8) & 0xFF);
+        }
+
+        return new AudioStreamWav
+        {
+            Format = AudioStreamWav.FormatEnum.Format16Bits,
+            MixRate = sampleRate,
+            LoopMode = AudioStreamWav.LoopModeEnum.Forward,
+            LoopEnd = sampleCount,
+            Data = data
+        };
+    }
+
+    private static AudioStreamWav GenerateLockOnWav()
+    {
+        const int sampleRate = 44100;
+        const float duration = 0.22f;
+        int sampleCount = (int)(sampleRate * duration);
+        byte[] data = new byte[sampleCount * 2];
+
+        // Two rapid high-pitched electronic targeting chirps: PIP-PIP!
+        for (int i = 0; i < sampleCount; i++)
+        {
+            float t = (float)i / sampleRate;
+            float sample = 0f;
+
+            if (t < 0.09f)
+            {
+                float decay = Mathf.Exp(-t * 22.0f);
+                sample = Mathf.Sin(t * Mathf.Tau * 1950.0f) * decay * 0.7f;
+            }
+            else if (t >= 0.11f && t < 0.20f)
+            {
+                float t2 = t - 0.11f;
+                float decay = Mathf.Exp(-t2 * 22.0f);
+                sample = Mathf.Sin(t2 * Mathf.Tau * 2650.0f) * decay * 0.8f;
+            }
+
+            short val = (short)(Mathf.Clamp(sample, -1.0f, 1.0f) * 32767f);
+            data[i * 2] = (byte)(val & 0xFF);
+            data[i * 2 + 1] = (byte)((val >> 8) & 0xFF);
+        }
+
+        return new AudioStreamWav
+        {
+            Format = AudioStreamWav.FormatEnum.Format16Bits,
+            MixRate = sampleRate,
+            Data = data
+        };
+    }
+
+    private static AudioStreamWav GenerateLaserZapWav()
+    {
+        const int sampleRate = 44100;
+        const float duration = 0.32f;
+        int sampleCount = (int)(sampleRate * duration);
+        byte[] data = new byte[sampleCount * 2];
+        var rng = new RandomNumberGenerator();
+
+        for (int i = 0; i < sampleCount; i++)
+        {
+            float t = (float)i / sampleRate;
+            float decay = Mathf.Exp(-t * 12.0f);
+
+            // Downward pitch laser zap sweep: 3400Hz down to 350Hz
+            float sweepFreq = Mathf.Lerp(3400.0f, 350.0f, Mathf.Pow(t / duration, 0.4f));
+            float zapChirp = Mathf.Sin(t * Mathf.Tau * sweepFreq) * 0.55f;
+
+            // Harsh electric discharge noise burst
+            float crackle = rng.RandfRange(-0.35f, 0.35f) * Mathf.Exp(-t * 18.0f);
+
+            // Punchy bass impact thump
+            float bassPunch = Mathf.Sin(t * Mathf.Tau * 85.0f) * 0.45f * Mathf.Exp(-t * 16.0f);
+
+            float sample = Mathf.Clamp((zapChirp + crackle + bassPunch) * decay, -1.0f, 1.0f);
+            short val = (short)(sample * 32767f);
+            data[i * 2] = (byte)(val & 0xFF);
+            data[i * 2 + 1] = (byte)((val >> 8) & 0xFF);
+        }
+
+        return new AudioStreamWav
+        {
+            Format = AudioStreamWav.FormatEnum.Format16Bits,
+            MixRate = sampleRate,
+            Data = data
+        };
+    }
+
+    #endregion
 }

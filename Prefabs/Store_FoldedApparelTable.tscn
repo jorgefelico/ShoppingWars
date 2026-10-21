@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://xn16gtx2l1c6"]
 
 [ext_resource type="Material" path="res://Materials/wood_produce.tres" id="1_wood"]
+[ext_resource type="Script" uid="uid://cmgbltxdot2n5" path="res://Scripts/ProceduralShelfFiller.cs" id="2_filler"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_Fold_Table"]
 lightmap_size_hint = Vector2i(42, 24)
@@ -20,3 +21,7 @@ mesh = SubResource("BoxMesh_Fold_Table")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=277900570]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 shape = SubResource("BoxShape_Fold_Table")
+
+[node name="ShelfFiller" type="Node3D" parent="." unique_id=1418820123]
+script = ExtResource("2_filler")
+Category = 10

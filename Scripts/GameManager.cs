@@ -74,6 +74,155 @@ public partial class GameManager : Node
     public string WinnerName { get; private set; } = "";
     public bool IsDraw { get; private set; } = false;
 
+    public class MatchAccolade
+    {
+        public string Title { get; set; } = "";
+        public string Recipient { get; set; } = "";
+        public string Description { get; set; } = "";
+        public string Icon { get; set; } = "⭐";
+    }
+
+    private readonly System.Collections.Generic.List<MatchAccolade> _lastMatchAccolades = new();
+    public System.Collections.Generic.IReadOnlyList<MatchAccolade> LastMatchAccolades => _lastMatchAccolades;
+
+    public System.Collections.Generic.Dictionary<string, int> TotalCashSpent { get; } = new();
+    public System.Collections.Generic.Dictionary<string, int> HomeRunsHit { get; } = new();
+    public System.Collections.Generic.Dictionary<string, int> HazardsKilled { get; } = new();
+    public System.Collections.Generic.Dictionary<string, float> LongestKillDistance { get; } = new();
+
+    public void RecordCashSpent(string playerName, int amount)
+    {
+        if (string.IsNullOrEmpty(playerName) || amount <= 0) return;
+        TotalCashSpent.TryGetValue(playerName, out int prev);
+        TotalCashSpent[playerName] = prev + amount;
+    }
+
+    public void RecordHomeRun(string playerName)
+    {
+        if (string.IsNullOrEmpty(playerName)) return;
+        HomeRunsHit.TryGetValue(playerName, out int prev);
+        HomeRunsHit[playerName] = prev + 1;
+    }
+
+    public void RecordHazardKilled(string playerName)
+    {
+        if (string.IsNullOrEmpty(playerName)) return;
+        HazardsKilled.TryGetValue(playerName, out int prev);
+        HazardsKilled[playerName] = prev + 1;
+    }
+
+    public void RecordKillDistance(string playerName, float distance)
+    {
+        if (string.IsNullOrEmpty(playerName) || distance <= 0f) return;
+        LongestKillDistance.TryGetValue(playerName, out float prev);
+        if (distance > prev)
+        {
+            LongestKillDistance[playerName] = distance;
+        }
+    }
+
+    public void ResetMatchAccoladeStats()
+    {
+        TotalCashSpent.Clear();
+        HomeRunsHit.Clear();
+        HazardsKilled.Clear();
+        LongestKillDistance.Clear();
+        _lastMatchAccolades.Clear();
+    }
+
+    public void ComputeMatchAccolades()
+    {
+        _lastMatchAccolades.Clear();
+
+        // 1. Bargain Hunter MVP
+        string topSpender = null;
+        int maxSpent = 0;
+        foreach (var kvp in TotalCashSpent)
+        {
+            if (kvp.Value > maxSpent)
+            {
+                maxSpent = kvp.Value;
+                topSpender = kvp.Key;
+            }
+        }
+        if (topSpender != null && maxSpent > 0)
+        {
+            _lastMatchAccolades.Add(new MatchAccolade
+            {
+                Title = "Bargain Hunter MVP",
+                Recipient = topSpender,
+                Description = $"Spent ${maxSpent} on store items",
+                Icon = "💰"
+            });
+        }
+
+        // 2. Home Run Champion
+        string topBatter = null;
+        int maxHomeRuns = 0;
+        foreach (var kvp in HomeRunsHit)
+        {
+            if (kvp.Value > maxHomeRuns)
+            {
+                maxHomeRuns = kvp.Value;
+                topBatter = kvp.Key;
+            }
+        }
+        if (topBatter != null && maxHomeRuns > 0)
+        {
+            _lastMatchAccolades.Add(new MatchAccolade
+            {
+                Title = "Home Run Champion",
+                Recipient = topBatter,
+                Description = $"Deflected {maxHomeRuns} flying weapon{(maxHomeRuns > 1 ? "s" : "")}",
+                Icon = "⚾"
+            });
+        }
+
+        // 3. Janitor of the Match
+        string topJanitor = null;
+        int maxHazards = 0;
+        foreach (var kvp in HazardsKilled)
+        {
+            if (kvp.Value > maxHazards)
+            {
+                maxHazards = kvp.Value;
+                topJanitor = kvp.Key;
+            }
+        }
+        if (topJanitor != null && maxHazards > 0)
+        {
+            _lastMatchAccolades.Add(new MatchAccolade
+            {
+                Title = "Janitor of the Match",
+                Recipient = topJanitor,
+                Description = $"Cleaned {maxHazards} store hazard{(maxHazards > 1 ? "s" : "")}",
+                Icon = "🧹"
+            });
+        }
+
+        // 4. Long-Bomb Sniper
+        string topSniper = null;
+        float maxDist = 0f;
+        foreach (var kvp in LongestKillDistance)
+        {
+            if (kvp.Value > maxDist)
+            {
+                maxDist = kvp.Value;
+                topSniper = kvp.Key;
+            }
+        }
+        if (topSniper != null && maxDist >= 5.0f)
+        {
+            _lastMatchAccolades.Add(new MatchAccolade
+            {
+                Title = "Long-Bomb Sniper",
+                Recipient = topSniper,
+                Description = $"Longest throw K.O. from {maxDist:F1}m away",
+                Icon = "🎯"
+            });
+        }
+    }
+
     [Export] public int RoundsToWin = 2;
     private System.Collections.Generic.Dictionary<int, int> _roundWins = new();
     public int CurrentRound { get; private set; } = 1;
@@ -414,6 +563,12 @@ public partial class GameManager : Node
         // Scatter/teleport players to spread-out department spawn points across the store so they don't start packed at ReadyUp!
         ScatterPlayersToSpawnPoints();
 
+        // Spawn AI rival shopper bots in Solo Practice mode for combat training
+        if (NetworkManager.Instance != null && NetworkManager.Instance.IsSoloPractice)
+        {
+            SpawnShopperBots(2);
+        }
+
         if (Multiplayer.HasMultiplayerPeer())
         {
             Rpc(nameof(RpcSyncState), (int)GamePhase.ShoppingTransition, ShoppingTransitionDuration, "", false);
@@ -423,6 +578,37 @@ public partial class GameManager : Node
             RpcSyncState((int)GamePhase.ShoppingTransition, ShoppingTransitionDuration, "", false);
         }
         GD.Print($"[GameManager] PRE-PHASE 1: SHOPPING TRANSITION STARTED ({ShoppingTransitionDuration}s)!");
+    }
+
+    public void SpawnShopperBots(int count = 2)
+    {
+        if (!Multiplayer.IsServer()) return;
+        var scene = GetTree().CurrentScene;
+        if (scene == null) return;
+
+        foreach (Node b in GetTree().GetNodesInGroup("Bots"))
+        {
+            if (GodotObject.IsInstanceValid(b)) b.QueueFree();
+        }
+
+        string[] botNames = { "Bot Bob", "Bot Karen", "Bot Kevin" };
+        Vector3[] spawnLocs = {
+            new Vector3(-14f, 0.2f, 18f),
+            new Vector3(20f, 0.2f, -12f),
+            new Vector3(6f, 0.2f, 26f)
+        };
+
+        for (int i = 0; i < Mathf.Min(count, botNames.Length); i++)
+        {
+            var bot = new ShopperBot
+            {
+                Name = $"ShopperBot_{i}",
+                BotName = botNames[i]
+            };
+            scene.AddChild(bot);
+            bot.GlobalPosition = spawnLocs[i];
+            GD.Print($"[GameManager] Spawned rival AI shopper {botNames[i]} at {spawnLocs[i]} for practice combat!");
+        }
     }
 
     public void StartShoppingPhase()
@@ -636,13 +822,26 @@ public partial class GameManager : Node
         WinnerName = winnerName;
         IsDraw = isDraw;
 
+        ComputeMatchAccolades();
+        string[] titles = new string[_lastMatchAccolades.Count];
+        string[] recipients = new string[_lastMatchAccolades.Count];
+        string[] descs = new string[_lastMatchAccolades.Count];
+        string[] icons = new string[_lastMatchAccolades.Count];
+        for (int i = 0; i < _lastMatchAccolades.Count; i++)
+        {
+            titles[i] = _lastMatchAccolades[i].Title;
+            recipients[i] = _lastMatchAccolades[i].Recipient;
+            descs[i] = _lastMatchAccolades[i].Description;
+            icons[i] = _lastMatchAccolades[i].Icon;
+        }
+
         if (Multiplayer.HasMultiplayerPeer())
         {
-            Rpc(nameof(RpcSyncGameOver), winnerName, isDraw);
+            Rpc(nameof(RpcSyncGameOver), winnerName, isDraw, titles, recipients, descs, icons);
         }
         else
         {
-            RpcSyncGameOver(winnerName, isDraw);
+            RpcSyncGameOver(winnerName, isDraw, titles, recipients, descs, icons);
         }
         GD.Print($"[GameManager] PHASE 3: GAME OVER! Winner: '{(isDraw ? "DRAW" : winnerName)}'");
     }
@@ -688,12 +887,27 @@ public partial class GameManager : Node
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
-    private void RpcSyncGameOver(string winnerName, bool isDraw)
+    private void RpcSyncGameOver(string winnerName, bool isDraw, string[] titles, string[] recipients, string[] descs, string[] icons)
     {
         WinnerName = winnerName;
         IsDraw = isDraw;
         CurrentPhase = GamePhase.GameOver;
         TimeRemaining = 0f;
+
+        _lastMatchAccolades.Clear();
+        if (titles != null)
+        {
+            for (int i = 0; i < titles.Length; i++)
+            {
+                _lastMatchAccolades.Add(new MatchAccolade
+                {
+                    Title = titles[i],
+                    Recipient = i < recipients.Length ? recipients[i] : "",
+                    Description = i < descs.Length ? descs[i] : "",
+                    Icon = i < icons.Length ? icons[i] : "⭐"
+                });
+            }
+        }
 
         AmbientEventManager.Instance?.ResetEvents();
         PlayMusicForPhase(GamePhase.GameOver);
@@ -1553,6 +1767,7 @@ public partial class GameManager : Node
         GD.Print("[GameManager] Restarting Game match...");
         _roundWins.Clear();
         CurrentRound = 1;
+        ResetMatchAccoladeStats();
         SyncRoundState();
 
         if (NetworkManager.Instance != null)

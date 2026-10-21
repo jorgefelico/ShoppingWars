@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/PushableCart.cs" id="1_push_cart"]
+[ext_resource type="PackedScene" uid="uid://cyd3uac5c8i7o" path="res://Models/cart.tscn" id="2_cart_model"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_cart"]
+height = 1.05
+radius = 0.44
+
+[node name="PushableCart" type="CharacterBody3D"]
+collision_mask = 3
+script = ExtResource("1_push_cart")
+CartModelScene = ExtResource("2_cart_model")
+ModelScale = 1.05
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("CylinderShape3D_cart")

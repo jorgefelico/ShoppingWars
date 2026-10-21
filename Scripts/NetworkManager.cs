@@ -189,6 +189,76 @@ public partial class NetworkManager : Node
         GD.Print($"[NetworkManager] Peer Connected Event Fired! Peer ID: {id}. Waiting for RpcClientReady...");
     }
 
+    public bool IsSoloPractice { get; private set; } = false;
+
+    /// <summary>
+    /// Starts Solo Practice mode using a local ENet server so the player can explore the store,
+    /// practice weapons, battle Groomba and hazards, and test perks offline without requiring Steam.
+    /// </summary>
+    public void StartSoloPractice()
+    {
+        GD.Print("[NetworkManager] Starting Solo Practice mode (offline ENet server)...");
+        IsSoloPractice = true;
+        ENetMultiplayerPeer peer = new ENetMultiplayerPeer();
+        Error err = peer.CreateServer(7000, 1);
+        if (err != Error.Ok)
+        {
+            // Fallback to random dynamic port if 7000 is occupied
+            err = peer.CreateServer(0, 1);
+        }
+
+        if (err == Error.Ok)
+        {
+            Multiplayer.MultiplayerPeer = peer;
+            LoadLevel("res://Scenes/StoreInterior.tscn");
+        }
+        else
+        {
+            GD.PrintErr($"[NetworkManager] Failed to create solo practice peer: {err}");
+        }
+    }
+
+    /// <summary>
+    /// Hosts a local LAN match using ENetMultiplayerPeer on the specified port.
+    /// </summary>
+    public bool HostLocalLAN(int port = 7000, int maxClients = 4)
+    {
+        GD.Print($"[NetworkManager] Hosting Local LAN match on port {port}...");
+        ENetMultiplayerPeer peer = new ENetMultiplayerPeer();
+        Error err = peer.CreateServer(port, maxClients);
+        if (err == Error.Ok)
+        {
+            Multiplayer.MultiplayerPeer = peer;
+            LoadLevel("res://Scenes/StoreInterior.tscn");
+            return true;
+        }
+        else
+        {
+            GD.PrintErr($"[NetworkManager] Failed to host Local LAN: {err}");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Joins a local LAN match using ENetMultiplayerPeer at the specified address and port.
+    /// </summary>
+    public bool JoinLocalLAN(string address = "127.0.0.1", int port = 7000)
+    {
+        GD.Print($"[NetworkManager] Joining Local LAN match at {address}:{port}...");
+        ENetMultiplayerPeer peer = new ENetMultiplayerPeer();
+        Error err = peer.CreateClient(address, port);
+        if (err == Error.Ok)
+        {
+            Multiplayer.MultiplayerPeer = peer;
+            return true;
+        }
+        else
+        {
+            GD.PrintErr($"[NetworkManager] Failed to join Local LAN: {err}");
+            return false;
+        }
+    }
+
     public async void LoadLevel(string scenePath)
     {
         if (Multiplayer.IsServer())

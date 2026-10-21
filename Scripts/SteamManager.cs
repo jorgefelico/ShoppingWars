@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 public partial class SteamManager : Node
 {
@@ -241,9 +242,23 @@ public partial class SteamManager : Node
 
     public bool IsOnline()
     {
-        if(IsSteamInitialized && _steam != null)
+        if (IsSteamInitialized && _steam != null)
         {
-            return (bool)_steam.Call("getSteamID");
+            try
+            {
+                Variant loggedOnVar = _steam.Call("loggedOn");
+                if (loggedOnVar.VariantType == Variant.Type.Bool && (bool)loggedOnVar)
+                {
+                    return true;
+                }
+                Variant idVar = _steam.Call("getSteamID");
+                return idVar.AsUInt64() > 0;
+            }
+            catch (Exception ex)
+            {
+                GD.PrintErr($"[Steam] Error checking online status: {ex.Message}");
+                return false;
+            }
         }
         return false;
     }

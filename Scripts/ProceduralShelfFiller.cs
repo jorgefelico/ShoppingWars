@@ -28,22 +28,22 @@ public partial class ProceduralShelfFiller : Node3D
     [Export] public ShelfCategory Category = ShelfCategory.Auto;
 
     [Export(PropertyHint.Range, "0.1,1.0,0.05")]
-    public float FillDensity = 0.80f;
+    public float FillDensity = 0.90f;
 
-    [Export(PropertyHint.Range, "0.2,1.2,0.05")]
-    public float ItemSpacing = 0.42f;
+    [Export(PropertyHint.Range, "0.15,1.2,0.05")]
+    public float ItemSpacing = 0.36f;
 
     [Export] public int MinClusterSize = 2;
     [Export] public int MaxClusterSize = 3;
 
     [Export] public bool AllowEndcaps = true;
 
-    [Export] public int MaxProductsPerShelfRow = 4;
+    [Export] public int MaxProductsPerShelfRow = 8;
 
     [Export] public int CustomSeed = 0;
 
     [ExportGroup("Custom Products (When Category = Custom)")]
-    [Export] public Godot.Collections.Array<PackedScene> CustomProducts = new();
+    public Godot.Collections.Array<PackedScene> CustomProducts = new();
 
     [ExportGroup("Generation Triggers")]
     [Export] public bool GenerateOnReady = true;
@@ -86,7 +86,7 @@ public partial class ProceduralShelfFiller : Node3D
 
     public static int CurrentMatchSeed = 0;
     public static int TotalGlobalSpawned = 0;
-    public static int MaxTotalStoreProducts = 450;
+    public static int MaxTotalStoreProducts = 3000;
     private static readonly Dictionary<string, int> _globalSpawnCounts = new();
     private static readonly Queue<ProceduralShelfFiller> _generationQueue = new();
     private static bool _queueRunnerActive = false;
@@ -151,61 +151,61 @@ public partial class ProceduralShelfFiller : Node3D
     private static readonly List<ProductEntry> Catalog = new()
     {
         // Grocery
-        new() { Name = "CerealBox", ScenePath = "res://Prefabs/Products/CerealBox.tscn", Height = 0.27f, Width = 0.19f, Depth = 0.06f, Spacing = 0.32f, Categories = new[] { ShelfCategory.Grocery, ShelfCategory.MixedMarket }, Weight = 60, MaxStoreCount = 18 },
-        new() { Name = "ChipsBag", ScenePath = "res://Prefabs/Products/ChipsBag.tscn", Height = 0.26f, Width = 0.18f, Depth = 0.08f, Spacing = 0.35f, Categories = new[] { ShelfCategory.Grocery, ShelfCategory.MixedMarket }, Weight = 60, MaxStoreCount = 18 },
-        new() { Name = "SodaCan", ScenePath = "res://Prefabs/Products/SodaCan.tscn", Height = 0.12f, Width = 0.07f, Depth = 0.07f, Spacing = 0.22f, Categories = new[] { ShelfCategory.Grocery, ShelfCategory.Beverages, ShelfCategory.MixedMarket }, Weight = 80, MaxStoreCount = 24 },
-        new() { Name = "MilkGallon", ScenePath = "res://Prefabs/Products/MilkGallon.tscn", Height = 0.26f, Width = 0.16f, Depth = 0.16f, Spacing = 0.38f, Categories = new[] { ShelfCategory.Grocery, ShelfCategory.Beverages, ShelfCategory.MixedMarket }, Weight = 45, MaxStoreCount = 14 },
-        new() { Name = "FrozenPizza", ScenePath = "res://Prefabs/Products/FrozenPizza.tscn", Height = 0.06f, Width = 0.30f, Depth = 0.30f, Spacing = 0.45f, Categories = new[] { ShelfCategory.Grocery, ShelfCategory.Bakery, ShelfCategory.MixedMarket }, Weight = 40, MaxStoreCount = 14 },
+        new() { Name = "CerealBox", ScenePath = "res://Prefabs/Products/CerealBox.tscn", Height = 0.27f, Width = 0.19f, Depth = 0.06f, Spacing = 0.28f, Categories = new[] { ShelfCategory.Grocery, ShelfCategory.MixedMarket }, Weight = 70, MaxStoreCount = 220 },
+        new() { Name = "ChipsBag", ScenePath = "res://Prefabs/Products/ChipsBag.tscn", Height = 0.26f, Width = 0.18f, Depth = 0.08f, Spacing = 0.30f, Categories = new[] { ShelfCategory.Grocery, ShelfCategory.MixedMarket }, Weight = 70, MaxStoreCount = 220 },
+        new() { Name = "SodaCan", ScenePath = "res://Prefabs/Products/SodaCan.tscn", Height = 0.12f, Width = 0.07f, Depth = 0.07f, Spacing = 0.18f, Categories = new[] { ShelfCategory.Grocery, ShelfCategory.Beverages, ShelfCategory.MixedMarket }, Weight = 90, MaxStoreCount = 250 },
+        new() { Name = "MilkGallon", ScenePath = "res://Prefabs/Products/MilkGallon.tscn", Height = 0.26f, Width = 0.16f, Depth = 0.16f, Spacing = 0.32f, Categories = new[] { ShelfCategory.Grocery, ShelfCategory.Beverages, ShelfCategory.MixedMarket }, Weight = 50, MaxStoreCount = 120 },
+        new() { Name = "FrozenPizza", ScenePath = "res://Prefabs/Products/FrozenPizza.tscn", Height = 0.06f, Width = 0.30f, Depth = 0.30f, Spacing = 0.38f, Categories = new[] { ShelfCategory.Grocery, ShelfCategory.Bakery, ShelfCategory.MixedMarket }, Weight = 50, MaxStoreCount = 150 },
 
         // Produce
-        new() { Name = "Apple", ScenePath = "res://Prefabs/Products/Apple.tscn", Height = 0.14f, Width = 0.14f, Depth = 0.14f, Spacing = 0.22f, Categories = new[] { ShelfCategory.Produce, ShelfCategory.MixedMarket }, Weight = 75, MaxStoreCount = 20 },
-        new() { Name = "Avocado", ScenePath = "res://Prefabs/Products/Avocado.tscn", Height = 0.12f, Width = 0.12f, Depth = 0.12f, Spacing = 0.22f, Categories = new[] { ShelfCategory.Produce, ShelfCategory.MixedMarket }, Weight = 55, MaxStoreCount = 16 },
-        new() { Name = "Banana", ScenePath = "res://Prefabs/Products/Banana.tscn", Height = 0.20f, Width = 0.10f, Depth = 0.10f, Spacing = 0.26f, Categories = new[] { ShelfCategory.Produce, ShelfCategory.MixedMarket }, Weight = 65, MaxStoreCount = 18 },
-        new() { Name = "Lemon", ScenePath = "res://Prefabs/Products/Lemon.tscn", Height = 0.10f, Width = 0.10f, Depth = 0.10f, Spacing = 0.22f, Categories = new[] { ShelfCategory.Produce, ShelfCategory.MixedMarket }, Weight = 65, MaxStoreCount = 16 },
-        new() { Name = "Onion", ScenePath = "res://Prefabs/Products/Onion.tscn", Height = 0.11f, Width = 0.11f, Depth = 0.11f, Spacing = 0.22f, Categories = new[] { ShelfCategory.Produce, ShelfCategory.MixedMarket }, Weight = 60, MaxStoreCount = 16 },
-        new() { Name = "Potato", ScenePath = "res://Prefabs/Products/Potato.tscn", Height = 0.16f, Width = 0.10f, Depth = 0.10f, Spacing = 0.25f, Categories = new[] { ShelfCategory.Produce, ShelfCategory.MixedMarket }, Weight = 60, MaxStoreCount = 18 },
-        new() { Name = "SweetPotato", ScenePath = "res://Prefabs/Products/SweetPotato.tscn", Height = 0.16f, Width = 0.10f, Depth = 0.10f, Spacing = 0.25f, Categories = new[] { ShelfCategory.Produce, ShelfCategory.MixedMarket }, Weight = 50, MaxStoreCount = 16 },
-        new() { Name = "Watermelon", ScenePath = "res://Prefabs/Products/Watermelon.tscn", Height = 0.77f, Width = 0.58f, Depth = 0.58f, Spacing = 0.70f, Categories = new[] { ShelfCategory.Produce }, Weight = 18, MaxStoreCount = 10 },
+        new() { Name = "Apple", ScenePath = "res://Prefabs/Products/Apple.tscn", Height = 0.14f, Width = 0.14f, Depth = 0.14f, Spacing = 0.18f, Categories = new[] { ShelfCategory.Produce, ShelfCategory.MixedMarket }, Weight = 80, MaxStoreCount = 120 },
+        new() { Name = "Avocado", ScenePath = "res://Prefabs/Products/Avocado.tscn", Height = 0.12f, Width = 0.12f, Depth = 0.12f, Spacing = 0.18f, Categories = new[] { ShelfCategory.Produce, ShelfCategory.MixedMarket }, Weight = 60, MaxStoreCount = 100 },
+        new() { Name = "Banana", ScenePath = "res://Prefabs/Products/Banana.tscn", Height = 0.20f, Width = 0.10f, Depth = 0.10f, Spacing = 0.22f, Categories = new[] { ShelfCategory.Produce, ShelfCategory.MixedMarket }, Weight = 70, MaxStoreCount = 100 },
+        new() { Name = "Lemon", ScenePath = "res://Prefabs/Products/Lemon.tscn", Height = 0.10f, Width = 0.10f, Depth = 0.10f, Spacing = 0.18f, Categories = new[] { ShelfCategory.Produce, ShelfCategory.MixedMarket }, Weight = 70, MaxStoreCount = 100 },
+        new() { Name = "Onion", ScenePath = "res://Prefabs/Products/Onion.tscn", Height = 0.11f, Width = 0.11f, Depth = 0.11f, Spacing = 0.18f, Categories = new[] { ShelfCategory.Produce, ShelfCategory.MixedMarket }, Weight = 65, MaxStoreCount = 100 },
+        new() { Name = "Potato", ScenePath = "res://Prefabs/Products/Potato.tscn", Height = 0.16f, Width = 0.10f, Depth = 0.10f, Spacing = 0.20f, Categories = new[] { ShelfCategory.Produce, ShelfCategory.MixedMarket }, Weight = 65, MaxStoreCount = 100 },
+        new() { Name = "SweetPotato", ScenePath = "res://Prefabs/Products/SweetPotato.tscn", Height = 0.16f, Width = 0.10f, Depth = 0.10f, Spacing = 0.20f, Categories = new[] { ShelfCategory.Produce, ShelfCategory.MixedMarket }, Weight = 55, MaxStoreCount = 90 },
+        new() { Name = "Watermelon", ScenePath = "res://Prefabs/Products/Watermelon.tscn", Height = 0.77f, Width = 0.58f, Depth = 0.58f, Spacing = 0.65f, Categories = new[] { ShelfCategory.Produce }, Weight = 25, MaxStoreCount = 35 },
 
         // Bakery
-        new() { Name = "Baguette", ScenePath = "res://Prefabs/Products/Baguette.tscn", Height = 0.55f, Width = 0.10f, Depth = 0.10f, Spacing = 0.32f, Categories = new[] { ShelfCategory.Bakery }, Weight = 50, MaxStoreCount = 14 },
-        new() { Name = "ChocolateCake", ScenePath = "res://Prefabs/Products/ChocolateCake.tscn", Height = 0.12f, Width = 0.24f, Depth = 0.24f, Spacing = 0.38f, Categories = new[] { ShelfCategory.Bakery, ShelfCategory.Grocery }, Weight = 35, MaxStoreCount = 12 },
-        new() { Name = "Glizzy", ScenePath = "res://Prefabs/Products/Glizzy.tscn", Height = 1.15f, Width = 0.12f, Depth = 0.12f, Spacing = 0.35f, Categories = new[] { ShelfCategory.Bakery }, Weight = 45, MaxStoreCount = 12 },
+        new() { Name = "Baguette", ScenePath = "res://Prefabs/Products/Baguette.tscn", Height = 0.55f, Width = 0.10f, Depth = 0.10f, Spacing = 0.26f, Categories = new[] { ShelfCategory.Bakery }, Weight = 55, MaxStoreCount = 100 },
+        new() { Name = "ChocolateCake", ScenePath = "res://Prefabs/Products/ChocolateCake.tscn", Height = 0.12f, Width = 0.24f, Depth = 0.24f, Spacing = 0.32f, Categories = new[] { ShelfCategory.Bakery, ShelfCategory.Grocery }, Weight = 45, MaxStoreCount = 80 },
+        new() { Name = "Glizzy", ScenePath = "res://Prefabs/Products/Glizzy.tscn", Height = 1.15f, Width = 0.12f, Depth = 0.12f, Spacing = 0.30f, Categories = new[] { ShelfCategory.Bakery }, Weight = 45, MaxStoreCount = 80 },
 
         // Beverages
-        new() { Name = "WineBottle", ScenePath = "res://Prefabs/Products/WineBottle.tscn", Height = 0.32f, Width = 0.08f, Depth = 0.08f, Spacing = 0.26f, Categories = new[] { ShelfCategory.Beverages, ShelfCategory.MixedMarket }, Weight = 30, MaxStoreCount = 12 },
+        new() { Name = "WineBottle", ScenePath = "res://Prefabs/Products/WineBottle.tscn", Height = 0.32f, Width = 0.08f, Depth = 0.08f, Spacing = 0.22f, Categories = new[] { ShelfCategory.Beverages, ShelfCategory.MixedMarket }, Weight = 45, MaxStoreCount = 120 },
 
-        // Household & Cleaning
-        new() { Name = "DetergentJug", ScenePath = "res://Prefabs/Products/DetergentJug.tscn", Height = 0.28f, Width = 0.18f, Depth = 0.12f, Spacing = 0.35f, Categories = new[] { ShelfCategory.HouseholdCleaning, ShelfCategory.MixedMarket }, Weight = 40, MaxStoreCount = 14 },
-        new() { Name = "SprayPaint", ScenePath = "res://Prefabs/Products/SprayPaint.tscn", Height = 0.20f, Width = 0.07f, Depth = 0.07f, Spacing = 0.25f, Categories = new[] { ShelfCategory.HouseholdCleaning, ShelfCategory.HardwareTools }, Weight = 45, MaxStoreCount = 14 },
-        new() { Name = "WetFloorSign", ScenePath = "res://Prefabs/Products/WetFloorSign.tscn", Height = 0.62f, Width = 0.35f, Depth = 0.30f, Spacing = 0.50f, Categories = new[] { ShelfCategory.HouseholdCleaning }, Weight = 25, MaxStoreCount = 8 },
-        new() { Name = "RubberDuck", ScenePath = "res://Prefabs/Products/RubberDuck.tscn", Height = 0.10f, Width = 0.12f, Depth = 0.10f, Spacing = 0.24f, Categories = new[] { ShelfCategory.HouseholdCleaning, ShelfCategory.SportingToys }, Weight = 55, MaxStoreCount = 14 },
+        // Household & Cleaning (also features in Pharmacy / Personal Care)
+        new() { Name = "DetergentJug", ScenePath = "res://Prefabs/Products/DetergentJug.tscn", Height = 0.28f, Width = 0.18f, Depth = 0.12f, Spacing = 0.30f, Categories = new[] { ShelfCategory.HouseholdCleaning, ShelfCategory.Pharmacy, ShelfCategory.MixedMarket }, Weight = 45, MaxStoreCount = 150 },
+        new() { Name = "SprayPaint", ScenePath = "res://Prefabs/Products/SprayPaint.tscn", Height = 0.20f, Width = 0.07f, Depth = 0.07f, Spacing = 0.20f, Categories = new[] { ShelfCategory.HouseholdCleaning, ShelfCategory.HardwareTools, ShelfCategory.Pharmacy }, Weight = 50, MaxStoreCount = 150 },
+        new() { Name = "WetFloorSign", ScenePath = "res://Prefabs/Products/WetFloorSign.tscn", Height = 0.62f, Width = 0.35f, Depth = 0.30f, Spacing = 0.45f, Categories = new[] { ShelfCategory.HouseholdCleaning }, Weight = 25, MaxStoreCount = 35 },
+        new() { Name = "RubberDuck", ScenePath = "res://Prefabs/Products/RubberDuck.tscn", Height = 0.10f, Width = 0.12f, Depth = 0.10f, Spacing = 0.20f, Categories = new[] { ShelfCategory.HouseholdCleaning, ShelfCategory.SportingToys, ShelfCategory.Pharmacy }, Weight = 60, MaxStoreCount = 150 },
 
         // Kitchenware
-        new() { Name = "CookingPot", ScenePath = "res://Prefabs/Products/CookingPot.tscn", Height = 0.18f, Width = 0.28f, Depth = 0.28f, Spacing = 0.42f, Categories = new[] { ShelfCategory.Kitchenware, ShelfCategory.MixedMarket }, Weight = 35, MaxStoreCount = 12 },
-        new() { Name = "FryingPan", ScenePath = "res://Prefabs/Products/FryingPan.tscn", Height = 0.08f, Width = 0.40f, Depth = 0.27f, Spacing = 0.46f, Categories = new[] { ShelfCategory.Kitchenware }, Weight = 35, MaxStoreCount = 12 },
-        new() { Name = "Toaster", ScenePath = "res://Prefabs/Products/Toaster.tscn", Height = 0.17f, Width = 0.24f, Depth = 0.14f, Spacing = 0.36f, Categories = new[] { ShelfCategory.Kitchenware, ShelfCategory.Electronics }, Weight = 30, MaxStoreCount = 12 },
+        new() { Name = "CookingPot", ScenePath = "res://Prefabs/Products/CookingPot.tscn", Height = 0.18f, Width = 0.28f, Depth = 0.28f, Spacing = 0.36f, Categories = new[] { ShelfCategory.Kitchenware, ShelfCategory.MixedMarket }, Weight = 40, MaxStoreCount = 80 },
+        new() { Name = "FryingPan", ScenePath = "res://Prefabs/Products/FryingPan.tscn", Height = 0.08f, Width = 0.40f, Depth = 0.27f, Spacing = 0.40f, Categories = new[] { ShelfCategory.Kitchenware }, Weight = 40, MaxStoreCount = 80 },
+        new() { Name = "Toaster", ScenePath = "res://Prefabs/Products/Toaster.tscn", Height = 0.17f, Width = 0.24f, Depth = 0.14f, Spacing = 0.30f, Categories = new[] { ShelfCategory.Kitchenware, ShelfCategory.Electronics }, Weight = 35, MaxStoreCount = 120 },
 
         // Hardware & Tools - Contested Power Weapons!
-        new() { Name = "PowerDrill", ScenePath = "res://Prefabs/Products/PowerDrill.tscn", Height = 0.28f, Width = 0.27f, Depth = 0.09f, Spacing = 0.38f, Categories = new[] { ShelfCategory.HardwareTools }, Weight = 14, MaxStoreCount = 10 },
-        new() { Name = "Crowbar", ScenePath = "res://Prefabs/Products/Crowbar.tscn", Height = 0.60f, Width = 0.10f, Depth = 0.05f, Spacing = 0.30f, Categories = new[] { ShelfCategory.HardwareTools }, Weight = 14, MaxStoreCount = 10 },
-        new() { Name = "PipeWrench", ScenePath = "res://Prefabs/Products/PipeWrench.tscn", Height = 0.48f, Width = 0.12f, Depth = 0.06f, Spacing = 0.30f, Categories = new[] { ShelfCategory.HardwareTools }, Weight = 16, MaxStoreCount = 10 },
-        new() { Name = "Sledgehammer", ScenePath = "res://Prefabs/Products/Sledgehammer.tscn", Height = 0.85f, Width = 0.24f, Depth = 0.10f, Spacing = 0.45f, Categories = new[] { ShelfCategory.HardwareTools }, Weight = 6, MaxStoreCount = 6 },
-        new() { Name = "PropaneTank", ScenePath = "res://Prefabs/Products/PropaneTank.tscn", Height = 0.48f, Width = 0.30f, Depth = 0.30f, Spacing = 0.45f, Categories = new[] { ShelfCategory.HardwareTools }, Weight = 5, MaxStoreCount = 6 },
-        new() { Name = "FireExtinguisher", ScenePath = "res://Prefabs/Products/FireExtinguisher.tscn", Height = 0.44f, Width = 0.16f, Depth = 0.16f, Spacing = 0.38f, Categories = new[] { ShelfCategory.HardwareTools, ShelfCategory.HouseholdCleaning }, Weight = 18, MaxStoreCount = 10 },
-        new() { Name = "PotatoGun", ScenePath = "res://Prefabs/Products/PotatoGun.tscn", Height = 0.35f, Width = 1.05f, Depth = 0.20f, Spacing = 1.10f, Categories = new[] { ShelfCategory.HardwareTools, ShelfCategory.SportingToys }, Weight = 8, MaxStoreCount = 4 },
+        new() { Name = "PowerDrill", ScenePath = "res://Prefabs/Products/PowerDrill.tscn", Height = 0.28f, Width = 0.27f, Depth = 0.09f, Spacing = 0.35f, Categories = new[] { ShelfCategory.HardwareTools, ShelfCategory.Electronics }, Weight = 15, MaxStoreCount = 60 },
+        new() { Name = "Crowbar", ScenePath = "res://Prefabs/Products/Crowbar.tscn", Height = 0.60f, Width = 0.10f, Depth = 0.05f, Spacing = 0.25f, Categories = new[] { ShelfCategory.HardwareTools }, Weight = 16, MaxStoreCount = 45 },
+        new() { Name = "PipeWrench", ScenePath = "res://Prefabs/Products/PipeWrench.tscn", Height = 0.48f, Width = 0.12f, Depth = 0.06f, Spacing = 0.26f, Categories = new[] { ShelfCategory.HardwareTools }, Weight = 18, MaxStoreCount = 45 },
+        new() { Name = "Sledgehammer", ScenePath = "res://Prefabs/Products/Sledgehammer.tscn", Height = 0.85f, Width = 0.24f, Depth = 0.10f, Spacing = 0.42f, Categories = new[] { ShelfCategory.HardwareTools }, Weight = 8, MaxStoreCount = 12 },
+        new() { Name = "PropaneTank", ScenePath = "res://Prefabs/Products/PropaneTank.tscn", Height = 0.48f, Width = 0.30f, Depth = 0.30f, Spacing = 0.42f, Categories = new[] { ShelfCategory.HardwareTools }, Weight = 7, MaxStoreCount = 12 },
+        new() { Name = "FireExtinguisher", ScenePath = "res://Prefabs/Products/FireExtinguisher.tscn", Height = 0.44f, Width = 0.16f, Depth = 0.16f, Spacing = 0.32f, Categories = new[] { ShelfCategory.HardwareTools, ShelfCategory.HouseholdCleaning }, Weight = 20, MaxStoreCount = 35 },
+        new() { Name = "PotatoGun", ScenePath = "res://Prefabs/Products/PotatoGun.tscn", Height = 0.35f, Width = 1.05f, Depth = 0.20f, Spacing = 1.05f, Categories = new[] { ShelfCategory.HardwareTools, ShelfCategory.SportingToys }, Weight = 8, MaxStoreCount = 6 },
 
         // Electronics
-        new() { Name = "FlatScreenTV", ScenePath = "res://Prefabs/Products/FlatScreenTV.tscn", Height = 0.46f, Width = 0.68f, Depth = 0.18f, Spacing = 0.75f, Categories = new[] { ShelfCategory.Electronics }, Weight = 7, MaxStoreCount = 6 },
-        new() { Name = "Boombox", ScenePath = "res://Prefabs/Products/Boombox.tscn", Height = 0.26f, Width = 0.45f, Depth = 0.14f, Spacing = 0.50f, Categories = new[] { ShelfCategory.Electronics }, Weight = 18, MaxStoreCount = 8 },
-        new() { Name = "AlarmClock", ScenePath = "res://Prefabs/Products/AlarmClock.tscn", Height = 0.16f, Width = 0.16f, Depth = 0.08f, Spacing = 0.30f, Categories = new[] { ShelfCategory.Electronics, ShelfCategory.HouseholdCleaning }, Weight = 40, MaxStoreCount = 14 },
+        new() { Name = "FlatScreenTV", ScenePath = "res://Prefabs/Products/FlatScreenTV.tscn", Height = 0.46f, Width = 0.68f, Depth = 0.18f, Spacing = 0.70f, Categories = new[] { ShelfCategory.Electronics }, Weight = 15, MaxStoreCount = 60 },
+        new() { Name = "Boombox", ScenePath = "res://Prefabs/Products/Boombox.tscn", Height = 0.26f, Width = 0.45f, Depth = 0.14f, Spacing = 0.45f, Categories = new[] { ShelfCategory.Electronics }, Weight = 25, MaxStoreCount = 100 },
+        new() { Name = "AlarmClock", ScenePath = "res://Prefabs/Products/AlarmClock.tscn", Height = 0.16f, Width = 0.16f, Depth = 0.08f, Spacing = 0.25f, Categories = new[] { ShelfCategory.Electronics, ShelfCategory.HouseholdCleaning }, Weight = 45, MaxStoreCount = 160 },
 
-        // Pharmacy
-        new() { Name = "PillBottle", ScenePath = "res://Prefabs/Products/PillBottle.tscn", Height = 0.09f, Width = 0.06f, Depth = 0.06f, Spacing = 0.18f, Categories = new[] { ShelfCategory.Pharmacy, ShelfCategory.MixedMarket }, Weight = 60, MaxStoreCount = 20 },
+        // Pharmacy & Personal Care
+        new() { Name = "PillBottle", ScenePath = "res://Prefabs/Products/PillBottle.tscn", Height = 0.09f, Width = 0.06f, Depth = 0.06f, Spacing = 0.15f, Categories = new[] { ShelfCategory.Pharmacy, ShelfCategory.MixedMarket }, Weight = 75, MaxStoreCount = 450 },
 
         // Sporting & Toys
-        new() { Name = "BaseballBat", ScenePath = "res://Prefabs/Products/BaseballBat.tscn", Height = 0.80f, Width = 0.08f, Depth = 0.08f, Spacing = 0.32f, Categories = new[] { ShelfCategory.SportingToys }, Weight = 15, MaxStoreCount = 10 },
-        new() { Name = "Football", ScenePath = "res://Prefabs/Products/Football.tscn", Height = 0.24f, Width = 0.24f, Depth = 0.24f, Spacing = 0.38f, Categories = new[] { ShelfCategory.SportingToys }, Weight = 40, MaxStoreCount = 12 },
+        new() { Name = "BaseballBat", ScenePath = "res://Prefabs/Products/BaseballBat.tscn", Height = 0.80f, Width = 0.08f, Depth = 0.08f, Spacing = 0.28f, Categories = new[] { ShelfCategory.SportingToys }, Weight = 20, MaxStoreCount = 45 },
+        new() { Name = "Football", ScenePath = "res://Prefabs/Products/Football.tscn", Height = 0.24f, Width = 0.24f, Depth = 0.24f, Spacing = 0.32f, Categories = new[] { ShelfCategory.SportingToys }, Weight = 45, MaxStoreCount = 80 },
     };
 
     private static readonly Dictionary<string, PackedScene> LoadedScenes = new();
@@ -342,8 +342,8 @@ public partial class ProceduralShelfFiller : Node3D
         if (TotalGlobalSpawned >= MaxTotalStoreProducts) return 0;
         if (surface.MaxRun <= surface.MinRun || surface.SafeDepthMax <= surface.SafeDepthMin) return 0;
 
-        // Add a shelf spawn chance so shelves have natural breathing room
-        float shelfSpawnChance = (surface.IsTable || surface.IsEndcap) ? 0.90f : 0.65f;
+        // Natural shelf spawn chance (tables and endcaps almost always stocked, regular shelves 92% stocked)
+        float shelfSpawnChance = surface.IsTable ? 0.98f : (surface.IsEndcap ? 0.95f : 0.92f);
         if (rng.Randf() > shelfSpawnChance)
         {
             return 0;
@@ -361,7 +361,7 @@ public partial class ProceduralShelfFiller : Node3D
             depthRows = (surface.SafeDepthMax - surface.SafeDepthMin) >= 1.8f ? 3 : 2;
         }
 
-        int maxPerShelf = surface.IsTable ? 6 : (surface.IsEndcap ? 4 : MaxProductsPerShelfRow);
+        int maxPerShelf = surface.IsTable ? 18 : (surface.IsEndcap ? 8 : MaxProductsPerShelfRow);
         float surfaceLength = surface.MaxRun - surface.MinRun;
 
         for (int r = 0; r < depthRows; r++)
@@ -375,11 +375,26 @@ public partial class ProceduralShelfFiller : Node3D
                 targetDepth = Mathf.Lerp(surface.SafeDepthMin, surface.SafeDepthMax, t);
             }
 
-            int clusterCount = 1;
-            if (surfaceLength > 10.0f)
+            // Determine number of distinct product clusters (facings) along this shelf run
+            int clusterCount;
+            if (surfaceLength >= 18.0f)
             {
-                clusterCount = rng.RandiRange(1, 2);
+                clusterCount = rng.RandiRange(4, 6);
             }
+            else if (surfaceLength >= 10.0f)
+            {
+                clusterCount = rng.RandiRange(3, 4);
+            }
+            else if (surfaceLength >= 3.0f)
+            {
+                clusterCount = rng.RandiRange(2, 3);
+            }
+            else
+            {
+                clusterCount = 1;
+            }
+
+            float segmentLength = surfaceLength / clusterCount;
 
             for (int c = 0; c < clusterCount && spawnedCount < maxPerShelf && TotalGlobalSpawned < MaxTotalStoreProducts; c++)
             {
@@ -390,19 +405,9 @@ public partial class ProceduralShelfFiller : Node3D
                 int clusterSize = rng.RandiRange(MinClusterSize, MaxClusterSize);
 
                 float clusterWidth = clusterSize * spacing;
-                float startRun;
-                if (clusterCount > 1)
-                {
-                    float halfLen = surfaceLength * 0.5f;
-                    float segMin = surface.MinRun + (c * halfLen) + 0.5f;
-                    float segMax = segMin + halfLen - clusterWidth - 0.5f;
-                    startRun = (segMax > segMin) ? rng.RandfRange(segMin, segMax) : segMin;
-                }
-                else
-                {
-                    float maxStart = surface.MaxRun - clusterWidth - 0.5f;
-                    startRun = (maxStart > surface.MinRun + 0.5f) ? rng.RandfRange(surface.MinRun + 0.5f, maxStart) : surface.MinRun;
-                }
+                float segMin = surface.MinRun + (c * segmentLength) + 0.12f;
+                float segMax = segMin + segmentLength - clusterWidth - 0.12f;
+                float startRun = (segMax > segMin) ? rng.RandfRange(segMin, segMax) : segMin;
 
                 float currentRun = startRun;
                 for (int i = 0; i < clusterSize && spawnedCount < maxPerShelf && TotalGlobalSpawned < MaxTotalStoreProducts; i++)
@@ -415,7 +420,7 @@ public partial class ProceduralShelfFiller : Node3D
                     if (rng.Randf() <= FillDensity)
                     {
                         Vector3 localPos = ComputePosition(surface, slotRun, targetDepth, prod.Depth, rng);
-                        float rotJitter = rng.RandfRange(-0.08f, 0.08f);
+                        float rotJitter = rng.RandfRange(-0.06f, 0.06f);
 
                         SpawnProduct(prod, localPos, baseFacingAngle + rotJitter, container, surface.Name, spawnedCount);
                         IncrementGlobalSpawnCount(prod.Name);
@@ -530,6 +535,11 @@ public partial class ProceduralShelfFiller : Node3D
             return ShelfCategory.Pharmacy;
         }
 
+        if (hierarchy.Contains("Wall_Coolers") || hierarchy.Contains("Cooler") || hierarchy.Contains("Refrigrator"))
+        {
+            return ShelfCategory.Beverages;
+        }
+
         if (hierarchy.Contains("Packaged_Grocery") || hierarchy.Contains("GroceryAisle"))
         {
             string selfName = (GetParent() != null ? GetParent().Name : Name).ToString();
@@ -553,13 +563,19 @@ public partial class ProceduralShelfFiller : Node3D
         if (hierarchy.Contains("CenterStore") || hierarchy.Contains("GMAisle"))
         {
             string selfName = (GetParent() != null ? GetParent().Name : Name).ToString();
-            if (selfName.Contains("11_") || selfName.Contains("12_")) return ShelfCategory.Beverages;
-            if (selfName.Contains("9_") || selfName.Contains("10_")) return ShelfCategory.SportingToys;
-            if (selfName.Contains("7_") || selfName.Contains("8_")) return ShelfCategory.Electronics;
-            if (selfName.Contains("5_") || selfName.Contains("6_")) return ShelfCategory.Kitchenware;
-            if (selfName.Contains("3_") || selfName.Contains("4_")) return ShelfCategory.HouseholdCleaning;
-            if (selfName.Contains("1_") || selfName.Contains("2_")) return ShelfCategory.HardwareTools;
-            return ShelfCategory.HardwareTools;
+            if (selfName.Contains("12_")) return ShelfCategory.HardwareTools; // Aisle 12: Outdoor, Tools & Lawn
+            if (selfName.Contains("11_")) return ShelfCategory.Beverages; // Aisle 11: Bulk Beverages & Party Sodas
+            if (selfName.Contains("10_")) return ShelfCategory.Pharmacy; // Aisle 10: First Aid, Health & Pharmacy
+            if (selfName.Contains("9_")) return ShelfCategory.SportingToys; // Aisle 9: Sporting Goods & Toys
+            if (selfName.Contains("8_")) return ShelfCategory.Electronics; // Aisle 8: Tech, Audio & Displays
+            if (selfName.Contains("7_")) return ShelfCategory.HardwareTools; // Aisle 7: Hardware & Hand Tools
+            if (selfName.Contains("6_")) return ShelfCategory.Kitchenware; // Aisle 6: Kitchenware, Cookware & Appliances
+            if (selfName.Contains("5_")) return ShelfCategory.HouseholdCleaning; // Aisle 5: Cleaning, Soaps & Detergents
+            if (selfName.Contains("4_")) return ShelfCategory.Beverages; // Aisle 4: Sodas, Drinks & Refreshments
+            if (selfName.Contains("3_")) return ShelfCategory.Grocery; // Aisle 3: Snacks, Chips & Confectionery
+            if (selfName.Contains("2_")) return ShelfCategory.Grocery; // Aisle 2: Breakfast Cereals & Pantry
+            if (selfName.Contains("1_")) return ShelfCategory.Bakery; // Aisle 1: Fresh Bakery & Bread
+            return ShelfCategory.MixedMarket;
         }
 
         return ShelfCategory.MixedMarket;
@@ -635,34 +651,22 @@ public partial class ProceduralShelfFiller : Node3D
             if (name.StartsWith("Shelf_L_"))
             {
                 int level = ParseLevel(name);
-                if (level == 2 || level == 3)
-                {
-                    surfaces.Add(CreateGondolaSideShelf(meshInst, level, Vector3.Left));
-                }
+                surfaces.Add(CreateGondolaSideShelf(meshInst, level, Vector3.Left));
             }
             else if (name.StartsWith("Shelf_R_"))
             {
                 int level = ParseLevel(name);
-                if (level == 2 || level == 3)
-                {
-                    surfaces.Add(CreateGondolaSideShelf(meshInst, level, Vector3.Right));
-                }
+                surfaces.Add(CreateGondolaSideShelf(meshInst, level, Vector3.Right));
             }
             else if (name.StartsWith("Endcap_N_Shelf"))
             {
                 int level = ParseLevel(name);
-                if (level == 2 || level == 3)
-                {
-                    surfaces.Add(CreateEndcapShelf(meshInst, level, Vector3.Back));
-                }
+                surfaces.Add(CreateEndcapShelf(meshInst, level, Vector3.Back));
             }
             else if (name.StartsWith("Endcap_S_Shelf"))
             {
                 int level = ParseLevel(name);
-                if (level == 2 || level == 3)
-                {
-                    surfaces.Add(CreateEndcapShelf(meshInst, level, Vector3.Forward));
-                }
+                surfaces.Add(CreateEndcapShelf(meshInst, level, Vector3.Forward));
             }
         }
 
@@ -670,6 +674,62 @@ public partial class ProceduralShelfFiller : Node3D
         {
             surfaces.Sort((a, b) => a.SurfaceTopY.CompareTo(b.SurfaceTopY));
             ComputeClearances(surfaces);
+            return surfaces;
+        }
+
+        // Multi-shelf cooler / display fixture discovery
+        List<MeshInstance3D> multiShelves = new();
+        foreach (Node child in root.GetChildren())
+        {
+            if (child is not MeshInstance3D meshInst) continue;
+            string name = meshInst.Name.ToString();
+            if (name.StartsWith("CoolerShelf") || name.StartsWith("DisplayShelf") || name.StartsWith("Tier_"))
+            {
+                multiShelves.Add(meshInst);
+            }
+        }
+
+        if (multiShelves.Count > 0)
+        {
+            multiShelves.Sort((a, b) => a.Position.Y.CompareTo(b.Position.Y));
+            for (int sIdx = 0; sIdx < multiShelves.Count; sIdx++)
+            {
+                var meshInst = multiShelves[sIdx];
+                Vector3 size = meshInst.Mesh is BoxMesh bm ? bm.Size : meshInst.GetAabb().Size * meshInst.Scale;
+                float topY = meshInst.Position.Y + (size.Y * 0.5f);
+                bool runAlongX = size.X >= size.Z;
+                float len = runAlongX ? size.X : size.Z;
+                float dep = runAlongX ? size.Z : size.X;
+
+                float runPadding = Math.Min(0.20f, len * 0.12f);
+                float depthPadding = Math.Min(0.12f, dep * 0.15f);
+
+                float runCenter = runAlongX ? meshInst.Position.X : meshInst.Position.Z;
+                float depthCenter = runAlongX ? meshInst.Position.Z : meshInst.Position.X;
+
+                float nextY = (sIdx + 1 < multiShelves.Count) ? multiShelves[sIdx + 1].Position.Y : topY + 0.6f;
+                float clearance = Mathf.Max(0.35f, nextY - topY - 0.04f);
+
+                bool isCooler = meshInst.Name.ToString().ToLower().Contains("cooler");
+                Vector3 facing = isCooler ? Vector3.Forward : (runAlongX ? Vector3.Back : Vector3.Right);
+
+                surfaces.Add(new ShelfSurfaceInfo
+                {
+                    Name = meshInst.Name,
+                    SurfaceCenter = meshInst.Position,
+                    MinRun = runCenter - (len * 0.5f) + runPadding,
+                    MaxRun = runCenter + (len * 0.5f) - runPadding,
+                    SurfaceTopY = topY,
+                    ClearanceY = clearance,
+                    FacingNormal = facing,
+                    SafeDepthCenter = depthCenter,
+                    SafeDepthMin = depthCenter - (dep * 0.5f) + depthPadding,
+                    SafeDepthMax = depthCenter + (dep * 0.5f) - depthPadding,
+                    IsEndcap = false,
+                    IsTable = true,
+                    Level = sIdx + 1
+                });
+            }
             return surfaces;
         }
 

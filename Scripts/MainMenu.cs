@@ -22,6 +22,14 @@ public partial class MainMenu : Control
     private Button _friendsRefreshButton;
     private bool _friendsAutoRescan;
 
+    // Solo Practice & Local LAN controls
+    private Button _soloButton;
+    private Button _lanButton;
+    private Control _lanPopup;
+    private LineEdit _lanIpEdit;
+    private LineEdit _lanPortEdit;
+    private Label _lanStatusLabel;
+
     public override void _Ready()
     {
         Input.MouseMode = Input.MouseModeEnum.Visible;
@@ -163,9 +171,44 @@ public partial class MainMenu : Control
         var btnVBox = GetNodeOrNull<VBoxContainer>("VBoxContainer");
         if (btnVBox != null)
         {
-            btnVBox.OffsetTop = -30;
-            btnVBox.OffsetBottom = 160;
-            btnVBox.AddThemeConstantOverride("separation", 12);
+            if (_soloButton == null)
+            {
+                _soloButton = new Button
+                {
+                    Name = "SoloPractice",
+                    Text = "🎮  SOLO PRACTICE (OFFLINE)",
+                    CustomMinimumSize = new Vector2(280, 48)
+                };
+                UITheme.ApplyArcadeButton(_soloButton, UITheme.FlyerYellow, UITheme.InkBlack, 16, 9);
+                _soloButton.Pressed += OnSoloPressed;
+                btnVBox.AddChild(_soloButton);
+            }
+
+            if (_lanButton == null)
+            {
+                _lanButton = new Button
+                {
+                    Name = "LocalLAN",
+                    Text = "🌐  LOCAL LAN MULTIPLAYER",
+                    CustomMinimumSize = new Vector2(280, 44)
+                };
+                UITheme.ApplyArcadeButton(_lanButton, UITheme.ElectricCyan, UITheme.CyanDark, 15, 9);
+                _lanButton.Pressed += OnLanPressed;
+                btnVBox.AddChild(_lanButton);
+            }
+
+            // Ensure orderly layout: Host, Join, Solo, LAN, Settings, Quit
+            int targetIdx = 0;
+            if (HostButton != null) btnVBox.MoveChild(HostButton, targetIdx++);
+            if (JoinButton != null) btnVBox.MoveChild(JoinButton, targetIdx++);
+            if (_soloButton != null) btnVBox.MoveChild(_soloButton, targetIdx++);
+            if (_lanButton != null) btnVBox.MoveChild(_lanButton, targetIdx++);
+            if (SettingsButton != null) btnVBox.MoveChild(SettingsButton, targetIdx++);
+            if (QuitButton != null) btnVBox.MoveChild(QuitButton, targetIdx++);
+
+            btnVBox.OffsetTop = -90;
+            btnVBox.OffsetBottom = 230;
+            btnVBox.AddThemeConstantOverride("separation", 10);
         }
 
         if (StatusLabel != null)
@@ -183,6 +226,14 @@ public partial class MainMenu : Control
         if (JoinButton != null)
         {
             JoinButton.Pressed -= OnJoinPressed;
+        }
+        if (_soloButton != null)
+        {
+            _soloButton.Pressed -= OnSoloPressed;
+        }
+        if (_lanButton != null)
+        {
+            _lanButton.Pressed -= OnLanPressed;
         }
         if (SettingsButton != null)
         {
@@ -327,6 +378,10 @@ public partial class MainMenu : Control
         {
             CloseFriendsPopup();
         }
+        else if (_lanPopup != null && _lanPopup.Visible)
+        {
+            CloseLanPopup();
+        }
         else if (_settingsPopup != null && _settingsPopup.Visible)
         {
             CloseSettingsPopup();
@@ -372,9 +427,9 @@ public partial class MainMenu : Control
 
     private void OnJoinPressed()
     {
-        if (!SteamManager.Instance.IsSteamInitialized)
+        if (SteamManager.Instance == null || !SteamManager.Instance.IsSteamInitialized)
         {
-            if (StatusLabel != null) StatusLabel.Text = "Steam is not initialized.";
+            if (StatusLabel != null) StatusLabel.Text = "Steam is offline or not running. Use 'LOCAL LAN' to connect over local network!";
             return;
         }
         if (_friendsPopup == null) BuildFriendsPopup();
@@ -527,13 +582,177 @@ public partial class MainMenu : Control
 
     private void OnHostPressed()
     {
-        GD.Print(SteamManager.Instance.IsOnline());
-        if (!SteamManager.Instance.IsSteamInitialized || !SteamManager.Instance.IsOnline()) return;
+        if (SteamManager.Instance == null || !SteamManager.Instance.IsSteamInitialized || !SteamManager.Instance.IsOnline())
+        {
+            if (StatusLabel != null)
+            {
+                StatusLabel.Text = "Steam is offline or not running. Use 'SOLO PRACTICE' or 'LOCAL LAN' to play offline!";
+            }
+            return;
+        }
+
         ShowOnboarding("🚀 GOT IT — HOST MATCH", () =>
         {
             if (StatusLabel != null) StatusLabel.Text = "Creating Steam Lobby...";
             SteamManager.Instance.HostLobby();
         });
+    }
+
+    private void OnSoloPressed()
+    {
+        ShowOnboarding("🎮 START SOLO PRACTICE", () =>
+        {
+            if (StatusLabel != null) StatusLabel.Text = "Loading Solo Practice Arena...";
+            NetworkManager.Instance?.StartSoloPractice();
+        });
+    }
+
+    private void OnLanPressed()
+    {
+        if (_lanPopup == null) BuildLanPopup();
+        _lanPopup.Visible = true;
+        if (_lanStatusLabel != null) _lanStatusLabel.Text = "Play offline, test dual-client, or connect across your local network without Steam.";
+    }
+
+    private void CloseLanPopup()
+    {
+        if (_lanPopup == null || !_lanPopup.Visible) return;
+        _lanPopup.Visible = false;
+        if (StatusLabel != null) StatusLabel.Text = "Main Menu Ready";
+    }
+
+    private void BuildLanPopup()
+    {
+        _lanPopup = new Panel();
+        _lanPopup.Name = "LanPopup";
+        _lanPopup.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _lanPopup.MouseFilter = Control.MouseFilterEnum.Stop;
+        _lanPopup.Visible = false;
+        _lanPopup.GuiInput += (@event) =>
+        {
+            if (@event is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
+            {
+                CloseLanPopup();
+            }
+        };
+
+        var bgStyle = new StyleBoxFlat();
+        bgStyle.BgColor = new Color(0.04f, 0.05f, 0.08f, 0.90f);
+        _lanPopup.AddThemeStyleboxOverride("panel", bgStyle);
+
+        var center = new CenterContainer();
+        center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        center.MouseFilter = Control.MouseFilterEnum.Pass;
+        _lanPopup.AddChild(center);
+
+        var card = new PanelContainer();
+        card.CustomMinimumSize = new Vector2(580, 420);
+        card.MouseFilter = Control.MouseFilterEnum.Stop;
+        card.AddThemeStyleboxOverride("panel", OnboardingContent.CreateCardStyle());
+        center.AddChild(card);
+
+        var vbox = new VBoxContainer();
+        vbox.AddThemeConstantOverride("separation", 14);
+        card.AddChild(vbox);
+
+        var title = new Label();
+        title.Text = "🌐 LOCAL LAN MULTIPLAYER";
+        title.HorizontalAlignment = HorizontalAlignment.Center;
+        UITheme.FormatComicLabel(title, UITheme.TitleFont, 32, UITheme.ElectricCyan, UITheme.InkBlack, 4);
+        vbox.AddChild(title);
+
+        _lanStatusLabel = new Label();
+        _lanStatusLabel.Text = "Play offline, test dual-client, or connect across your local network without Steam.";
+        _lanStatusLabel.HorizontalAlignment = HorizontalAlignment.Center;
+        _lanStatusLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        UITheme.FormatComicLabel(_lanStatusLabel, UITheme.BodyFont, 13, UITheme.PaperWhite, UITheme.InkBlack, 2);
+        vbox.AddChild(_lanStatusLabel);
+
+        // --- Host LAN Section ---
+        var hostBtn = new Button();
+        hostBtn.Text = "🛒 HOST LOCAL SERVER (PORT 7000)";
+        hostBtn.CustomMinimumSize = new Vector2(480, 46);
+        UITheme.ApplyArcadeButton(hostBtn, UITheme.FreshGreen, UITheme.EmeraldDark, 15, 8);
+        hostBtn.Pressed += () =>
+        {
+            CloseLanPopup();
+            ShowOnboarding("🚀 HOST LAN MATCH", () =>
+            {
+                if (StatusLabel != null) StatusLabel.Text = "Hosting Local LAN Server on port 7000...";
+                NetworkManager.Instance?.HostLocalLAN(7000);
+            });
+        };
+        vbox.AddChild(hostBtn);
+
+        // Divider
+        var div = new HSeparator();
+        vbox.AddChild(div);
+
+        // --- Join LAN Section ---
+        var joinTitle = new Label();
+        joinTitle.Text = "CONNECT TO A LOCAL HOST:";
+        UITheme.FormatComicLabel(joinTitle, UITheme.TitleFont, 18, UITheme.FlyerYellow, UITheme.InkBlack, 3);
+        vbox.AddChild(joinTitle);
+
+        var inputRow = new HBoxContainer();
+        inputRow.AddThemeConstantOverride("separation", 10);
+        vbox.AddChild(inputRow);
+
+        var ipLabel = new Label { Text = "IP:" };
+        UITheme.FormatComicLabel(ipLabel, UITheme.BodyFont, 14, UITheme.PaperWhite, UITheme.InkBlack, 2);
+        inputRow.AddChild(ipLabel);
+
+        _lanIpEdit = new LineEdit
+        {
+            Text = "127.0.0.1",
+            PlaceholderText = "127.0.0.1",
+            CustomMinimumSize = new Vector2(240, 36),
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
+        };
+        inputRow.AddChild(_lanIpEdit);
+
+        var portLabel = new Label { Text = "Port:" };
+        UITheme.FormatComicLabel(portLabel, UITheme.BodyFont, 14, UITheme.PaperWhite, UITheme.InkBlack, 2);
+        inputRow.AddChild(portLabel);
+
+        _lanPortEdit = new LineEdit
+        {
+            Text = "7000",
+            PlaceholderText = "7000",
+            CustomMinimumSize = new Vector2(90, 36)
+        };
+        inputRow.AddChild(_lanPortEdit);
+
+        var joinBtn = new Button();
+        joinBtn.Text = "🔌 CONNECT TO IP";
+        joinBtn.CustomMinimumSize = new Vector2(480, 44);
+        UITheme.ApplyArcadeButton(joinBtn, UITheme.ElectricCyan, UITheme.CyanDark, 15, 8);
+        joinBtn.Pressed += () =>
+        {
+            string ip = string.IsNullOrWhiteSpace(_lanIpEdit.Text) ? "127.0.0.1" : _lanIpEdit.Text.Trim();
+            int port = int.TryParse(_lanPortEdit.Text, out int p) ? p : 7000;
+            CloseLanPopup();
+            ShowOnboarding("🚀 JOIN LAN MATCH", () =>
+            {
+                if (StatusLabel != null) StatusLabel.Text = $"Connecting to {ip}:{port}...";
+                NetworkManager.Instance?.JoinLocalLAN(ip, port);
+            });
+        };
+        vbox.AddChild(joinBtn);
+
+        // --- Footer Close Button ---
+        var footer = new HBoxContainer();
+        footer.Alignment = BoxContainer.AlignmentMode.Center;
+        vbox.AddChild(footer);
+
+        var closeBtn = new Button();
+        closeBtn.Text = "CLOSE [ESC]";
+        closeBtn.CustomMinimumSize = new Vector2(160, 38);
+        closeBtn.Pressed += CloseLanPopup;
+        UITheme.ApplyArcadeButton(closeBtn, UITheme.ActionRed, UITheme.CrimsonDark, 14, 8);
+        footer.AddChild(closeBtn);
+
+        AddChild(_lanPopup);
     }
 
     // ==================== SETTINGS & GRAPHICS MODAL ====================

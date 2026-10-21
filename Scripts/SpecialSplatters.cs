@@ -380,4 +380,166 @@ public static class SpecialSplatters
             Data = data
         };
     }
+
+    private static PackedScene _cachedExplosionScene;
+    private static PackedScene _cachedSmokeScene;
+
+    public static void SpawnExplosion(Node context, Vector3 position, Node3D thrower = null)
+    {
+        if (context == null || !GodotObject.IsInstanceValid(context)) return;
+        Node parent = context.GetTree()?.CurrentScene ?? context;
+        if (parent == null) return;
+
+        if (_cachedExplosionScene == null && ResourceLoader.Exists("res://Prefabs/Explosion.tscn"))
+        {
+            _cachedExplosionScene = GD.Load<PackedScene>("res://Prefabs/Explosion.tscn");
+        }
+
+        if (_cachedExplosionScene != null)
+        {
+            var explosion = _cachedExplosionScene.Instantiate<Node3D>();
+            parent.AddChild(explosion);
+            explosion.GlobalPosition = position;
+        }
+
+        FloatingDamageNumber.SpawnText(context, position + Vector3.Up * 0.6f, "KABOOM!", UITheme.ActionRed, 52);
+
+        // Radial damage and physics blast within 5.5m
+        const float BlastRadius = 5.5f;
+        const int MaxBlastDamage = 65;
+        const int MinBlastDamage = 20;
+
+        var tree = context.GetTree();
+        if (tree == null) return;
+
+        // Damage players
+        var players = tree.GetNodesInGroup("Players");
+        foreach (Node p in players)
+        {
+            if (p is CharacterBody3D cb && cb is IDamageable target)
+            {
+                float dist = cb.GlobalPosition.DistanceTo(position);
+                if (dist <= BlastRadius)
+                {
+                    float factor = 1.0f - (dist / BlastRadius);
+                    int dmg = (int)Mathf.Lerp(MinBlastDamage, MaxBlastDamage, factor);
+                    target.TakeDamage(dmg, thrower);
+
+                    // Blast knockback impulse
+                    Vector3 knockDir = (cb.GlobalPosition - position).Normalized();
+                    knockDir.Y = Mathf.Max(knockDir.Y, 0.45f);
+                    cb.Velocity += knockDir * (18.0f * factor);
+                }
+            }
+        }
+
+        // Damage hazards (Groomba, Cartsferatu)
+        var hazards = tree.GetNodesInGroup("Hazards");
+        foreach (Node h in hazards)
+        {
+            if (h is Node3D h3D && h is IDamageable dmgTarget)
+            {
+                float dist = h3D.GlobalPosition.DistanceTo(position);
+                if (dist <= BlastRadius)
+                {
+                    float factor = 1.0f - (dist / BlastRadius);
+                    int dmg = (int)Mathf.Lerp(MinBlastDamage, MaxBlastDamage, factor);
+                    dmgTarget.TakeDamage(dmg, thrower);
+                }
+            }
+        }
+
+        // Blow nearby loose items and props outwards
+        var products = tree.GetNodesInGroup("Products");
+        foreach (Node prod in products)
+        {
+            if (prod is RigidBody3D rb && !rb.Freeze)
+            {
+                float dist = rb.GlobalPosition.DistanceTo(position);
+                if (dist <= BlastRadius)
+                {
+                    Vector3 impulseDir = (rb.GlobalPosition - position).Normalized();
+                    impulseDir.Y = Mathf.Max(impulseDir.Y, 0.35f);
+                    rb.ApplyImpulse(impulseDir * (22.0f * (1.0f - dist / BlastRadius)));
+                }
+            }
+        }
+    }
+
+    public static void SpawnSmokeScreen(Node context, Vector3 position)
+    {
+        if (context == null || !GodotObject.IsInstanceValid(context)) return;
+        Node parent = context.GetTree()?.CurrentScene ?? context;
+        if (parent == null) return;
+
+        if (_cachedSmokeScene == null && ResourceLoader.Exists("res://Prefabs/SmokeUp.tscn"))
+        {
+            _cachedSmokeScene = GD.Load<PackedScene>("res://Prefabs/SmokeUp.tscn");
+        }
+
+        if (_cachedSmokeScene != null)
+        {
+            var smoke = _cachedSmokeScene.Instantiate<Node3D>();
+            parent.AddChild(smoke);
+            smoke.GlobalPosition = position;
+            smoke.GetTree().CreateTimer(5.5f).Connect(SceneTreeTimer.SignalName.Timeout, Callable.From(smoke.QueueFree));
+        }
+
+        // Play pressurized CO2 hiss audio
+        var player = new AudioStreamPlayer3D
+        {
+            UnitSize = 12.0f,
+            MaxDistance = 40.0f,
+            VolumeDb = 3.0f,
+            Bus = "SFX",
+            Stream = CreateExtinguisherHissSound()
+        };
+        parent.AddChild(player);
+        player.GlobalPosition = position;
+        player.Play();
+        player.GetTree().CreateTimer(3.0f).Connect(SceneTreeTimer.SignalName.Timeout, Callable.From(player.QueueFree));
+
+        FloatingDamageNumber.SpawnText(context, position + Vector3.Up * 0.5f, "SMOKESCREEN!", UITheme.PaperWhite, 44);
+
+        // Blind Laser Cameras within 8.5m for 5.5s
+        var tree = context.GetTree();
+        if (tree != null)
+        {
+            var cameras = tree.GetNodesInGroup("LaserCameras");
+            foreach (Node cam in cameras)
+            {
+                if (cam is LaserCamera lc && lc.GlobalPosition.DistanceTo(position) <= 8.5f)
+                {
+                    lc.BlindCamera(5.5f);
+                }
+            }
+        }
+    }
+
+    private static AudioStreamWav CreateExtinguisherHissSound()
+    {
+        int sampleRate = 22050;
+        float duration = 1.2f;
+        int numSamples = (int)(sampleRate * duration);
+        byte[] data = new byte[numSamples * 2];
+
+        for (int i = 0; i < numSamples; i++)
+        {
+            float t = (float)i / sampleRate;
+            float progress = t / duration;
+            float env = Mathf.Clamp(1.0f - progress * 0.85f, 0f, 1f);
+            float noise = (float)GD.RandRange(-0.85, 0.85) * env;
+
+            short pcm = (short)(Mathf.Clamp(noise, -1f, 1f) * short.MaxValue * 0.85f);
+            data[i * 2] = (byte)(pcm & 0xFF);
+            data[i * 2 + 1] = (byte)((pcm >> 8) & 0xFF);
+        }
+
+        return new AudioStreamWav
+        {
+            Format = AudioStreamWav.FormatEnum.Format16Bits,
+            MixRate = sampleRate,
+            Data = data
+        };
+    }
 }

@@ -20,6 +20,8 @@ public partial class PlayerAudio : Node3D
     private AudioStream _batCrackSound;
     private AudioStream _metalClangSound;
     private AudioStream _parryThudSound;
+    private AudioStream _slideScreechSound;
+    private AudioStream _slipWhistleSound;
 
     private int _leftStepIndex = 0;
     private int _rightStepIndex = 0;
@@ -170,6 +172,8 @@ public partial class PlayerAudio : Node3D
         _batCrackSound = GenerateBatCrack();
         _metalClangSound = GenerateMetalClang();
         _parryThudSound = GenerateParryThud();
+        _slideScreechSound = GenerateSlideScreech();
+        _slipWhistleSound = GenerateSlipWhistle();
     }
 
     private static AudioStream LoadStream(string resPath)
@@ -323,6 +327,90 @@ public partial class PlayerAudio : Node3D
             _actionPlayer.PitchScale = (float)GD.RandRange(0.97, 1.03);
         }
         _actionPlayer.Play();
+    }
+
+    public void PlaySlide()
+    {
+        if (_actionPlayer == null || _slideScreechSound == null) return;
+        _actionPlayer.Stream = _slideScreechSound;
+        _actionPlayer.VolumeDb = -2.0f;
+        _actionPlayer.PitchScale = (float)GD.RandRange(0.96, 1.04);
+        _actionPlayer.Play();
+    }
+
+    public void PlaySlip()
+    {
+        if (_actionPlayer == null || _slipWhistleSound == null) return;
+        _actionPlayer.Stream = _slipWhistleSound;
+        _actionPlayer.VolumeDb = 2.0f;
+        _actionPlayer.PitchScale = (float)GD.RandRange(0.95, 1.05);
+        _actionPlayer.Play();
+    }
+
+    private static AudioStreamWav GenerateSlideScreech()
+    {
+        int sampleRate = 22050;
+        float duration = 0.42f;
+        int numSamples = (int)(sampleRate * duration);
+        byte[] data = new byte[numSamples * 2];
+
+        for (int i = 0; i < numSamples; i++)
+        {
+            float t = (float)i / sampleRate;
+            float progress = t / duration;
+            float env = Mathf.Sin(progress * Mathf.Pi);
+            float freq = Mathf.Lerp(720f, 480f, progress);
+            float squeak = Mathf.Sin(t * Mathf.Tau * freq);
+            float noise = (float)GD.RandRange(-0.35, 0.35);
+            float sample = (squeak * 0.65f + noise * 0.35f) * env;
+
+            short pcm = (short)(Mathf.Clamp(sample, -1f, 1f) * short.MaxValue * 0.8f);
+            data[i * 2] = (byte)(pcm & 0xFF);
+            data[i * 2 + 1] = (byte)((pcm >> 8) & 0xFF);
+        }
+
+        return new AudioStreamWav
+        {
+            Format = AudioStreamWav.FormatEnum.Format16Bits,
+            MixRate = sampleRate,
+            Data = data
+        };
+    }
+
+    private static AudioStreamWav GenerateSlipWhistle()
+    {
+        int sampleRate = 22050;
+        float duration = 0.55f;
+        int numSamples = (int)(sampleRate * duration);
+        byte[] data = new byte[numSamples * 2];
+
+        for (int i = 0; i < numSamples; i++)
+        {
+            float t = (float)i / sampleRate;
+            float progress = t / duration;
+            float freq = Mathf.Lerp(1200f, 280f, progress * progress);
+            float env = Mathf.Clamp(1.0f - (progress * 0.8f), 0f, 1f);
+            float vibrato = Mathf.Sin(t * Mathf.Tau * 18f) * 45f;
+            float sample = Mathf.Sin(t * Mathf.Tau * (freq + vibrato)) * env;
+
+            if (progress > 0.7f)
+            {
+                float thudProg = (progress - 0.7f) / 0.3f;
+                float thudEnv = Mathf.Sin(thudProg * Mathf.Pi);
+                sample += Mathf.Sin(t * Mathf.Tau * 90f) * thudEnv * 0.8f;
+            }
+
+            short pcm = (short)(Mathf.Clamp(sample, -1f, 1f) * short.MaxValue * 0.85f);
+            data[i * 2] = (byte)(pcm & 0xFF);
+            data[i * 2 + 1] = (byte)((pcm >> 8) & 0xFF);
+        }
+
+        return new AudioStreamWav
+        {
+            Format = AudioStreamWav.FormatEnum.Format16Bits,
+            MixRate = sampleRate,
+            Data = data
+        };
     }
 
     // --- Procedural Fallback Generators ---

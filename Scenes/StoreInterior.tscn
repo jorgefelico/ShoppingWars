@@ -54,7 +54,6 @@
 [ext_resource type="PackedScene" path="res://Prefabs/AmbientAtmosphere.tscn" id="P_AmbientAtmosphere"]
 [ext_resource type="PackedScene" uid="uid://c47mufmp5i703" path="res://Prefabs/Products/Apple.tscn" id="P_Apple"]
 [ext_resource type="PackedScene" uid="uid://ciwfh2ihbkj6i" path="res://Prefabs/Store_CartCorral.tscn" id="P_CartCorral"]
-[ext_resource type="PackedScene" path="res://Prefabs/PushableCart.tscn" id="P_PushableCart"]
 [ext_resource type="PackedScene" uid="uid://cavvmg6hkxcwv" path="res://Prefabs/CeilingSpeaker.tscn" id="P_CeilingSpeaker"]
 [ext_resource type="PackedScene" uid="uid://c2ga4lsjsdn3d" path="res://Prefabs/Store_CheckoutLane.tscn" id="P_Checkout"]
 [ext_resource type="PackedScene" path="res://Prefabs/Store_CircularClothingRack.tscn" id="P_ClothRack"]
@@ -70,6 +69,7 @@
 [ext_resource type="PackedScene" path="res://Prefabs/Store_FreezerBunker.tscn" id="P_Freezer"]
 [ext_resource type="PackedScene" path="res://Prefabs/Store_PickupTower.tscn" id="P_Pickup"]
 [ext_resource type="PackedScene" path="res://Prefabs/Store_ProduceIslandTable.tscn" id="P_Produce"]
+[ext_resource type="PackedScene" path="res://Prefabs/PushableCart.tscn" id="P_PushableCart"]
 [ext_resource type="PackedScene" path="res://Prefabs/Store_SelfCheckoutKiosk.tscn" id="P_SCO"]
 [ext_resource type="PackedScene" uid="uid://c6xk4e7m1p8s2" path="res://Prefabs/Store_StorefrontEntrance.tscn" id="P_Storefront"]
 
@@ -102,6 +102,12 @@ subdivide_depth = 14
 
 [sub_resource type="BoxShape3D" id="BoxShape_Ceiling"]
 size = Vector3(180, 0.2, 140)
+
+[sub_resource type="BoxMesh" id="BoxMesh_y1t4u"]
+lightmap_size_hint = Vector2i(1614, 931)
+material = ExtResource("2_ceiling")
+add_uv2 = true
+size = Vector3(181, 2, 141)
 
 [sub_resource type="BoxMesh" id="BoxMesh_Wall_180"]
 lightmap_size_hint = Vector2i(908, 1056)
@@ -385,6 +391,11 @@ ambient_mode = 0
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1799987798]
 navigation_mesh = SubResource("NavigationMesh_l8b7g")
 
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="NavigationRegion3D" unique_id=710763703]
+transform = Transform3D(0.95765114, -0.22529483, -0.1792945, 0.15244824, -0.1315192, 0.97952145, -0.24426177, -0.96537304, -0.091603704, 0, 0, 0)
+light_energy = 2.0
+shadow_enabled = true
+
 [node name="Interior" type="Node3D" parent="NavigationRegion3D" unique_id=1720147013]
 
 [node name="Architecture" type="Node3D" parent="NavigationRegion3D/Interior" unique_id=366785778]
@@ -403,10 +414,96 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Interior/Architecture/Ceiling" unique_id=960600315]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9141655, 0)
+visible = false
 mesh = SubResource("BoxMesh_Ceiling")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Interior/Architecture/Ceiling" unique_id=1355742860]
 shape = SubResource("BoxShape_Ceiling")
+
+[node name="CSGCombiner3D" type="CSGCombiner3D" parent="NavigationRegion3D/Interior/Architecture/Ceiling" unique_id=26637973]
+
+[node name="CSGMesh3D" type="CSGMesh3D" parent="NavigationRegion3D/Interior/Architecture/Ceiling/CSGCombiner3D" unique_id=2003555792]
+mesh = SubResource("BoxMesh_y1t4u")
+
+[node name="CSGBox3D" type="CSGBox3D" parent="NavigationRegion3D/Interior/Architecture/Ceiling/CSGCombiner3D" unique_id=1656079707]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -71.639786, 2.968689, 53.227478)
+operation = 2
+size = Vector3(9.8359375, 10.772339, 6.361328)
+
+[node name="CSGBox3D2" type="CSGBox3D" parent="NavigationRegion3D/Interior/Architecture/Ceiling/CSGCombiner3D" unique_id=989472839]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.72027, 2.968689, 53.227478)
+operation = 2
+size = Vector3(9.8359375, 10.772339, 6.361328)
+
+[node name="CSGBox3D3" type="CSGBox3D" parent="NavigationRegion3D/Interior/Architecture/Ceiling/CSGCombiner3D" unique_id=1352275164]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.457373, 2.968689, 53.227478)
+operation = 2
+size = Vector3(9.8359375, 10.772339, 6.361328)
+
+[node name="CSGBox3D4" type="CSGBox3D" parent="NavigationRegion3D/Interior/Architecture/Ceiling/CSGCombiner3D" unique_id=608465990]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.360214, 2.968689, 53.227478)
+operation = 2
+size = Vector3(9.8359375, 10.772339, 6.361328)
+
+[node name="CSGBox3D5" type="CSGBox3D" parent="NavigationRegion3D/Interior/Architecture/Ceiling/CSGCombiner3D" unique_id=1342679346]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -71.639786, 2.968689, 11.227478)
+operation = 2
+size = Vector3(9.8359375, 10.772339, 6.361328)
+
+[node name="CSGBox3D6" type="CSGBox3D" parent="NavigationRegion3D/Interior/Architecture/Ceiling/CSGCombiner3D" unique_id=1467762168]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.72027, 2.968689, 11.227478)
+operation = 2
+size = Vector3(9.8359375, 10.772339, 6.361328)
+
+[node name="CSGBox3D7" type="CSGBox3D" parent="NavigationRegion3D/Interior/Architecture/Ceiling/CSGCombiner3D" unique_id=276734719]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.457373, 2.968689, 11.227478)
+operation = 2
+size = Vector3(9.8359375, 10.772339, 6.361328)
+
+[node name="CSGBox3D8" type="CSGBox3D" parent="NavigationRegion3D/Interior/Architecture/Ceiling/CSGCombiner3D" unique_id=874168712]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.360214, 2.968689, 11.227478)
+operation = 2
+size = Vector3(9.8359375, 10.772339, 6.361328)
+
+[node name="CSGBox3D9" type="CSGBox3D" parent="NavigationRegion3D/Interior/Architecture/Ceiling/CSGCombiner3D" unique_id=1467727457]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -71.639786, 2.968689, -31.772522)
+operation = 2
+size = Vector3(9.8359375, 10.772339, 6.361328)
+
+[node name="CSGBox3D10" type="CSGBox3D" parent="NavigationRegion3D/Interior/Architecture/Ceiling/CSGCombiner3D" unique_id=575342963]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.72027, 2.968689, -31.772522)
+operation = 2
+size = Vector3(9.8359375, 10.772339, 6.361328)
+
+[node name="CSGBox3D11" type="CSGBox3D" parent="NavigationRegion3D/Interior/Architecture/Ceiling/CSGCombiner3D" unique_id=440405255]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.457373, 2.968689, -31.772522)
+operation = 2
+size = Vector3(9.8359375, 10.772339, 6.361328)
+
+[node name="CSGBox3D12" type="CSGBox3D" parent="NavigationRegion3D/Interior/Architecture/Ceiling/CSGCombiner3D" unique_id=1551324367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.360214, 2.968689, -31.772522)
+operation = 2
+size = Vector3(9.8359375, 10.772339, 6.361328)
+
+[node name="CSGBox3D13" type="CSGBox3D" parent="NavigationRegion3D/Interior/Architecture/Ceiling/CSGCombiner3D" unique_id=920598494]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -71.639786, 2.968689, -60.772522)
+operation = 2
+size = Vector3(9.8359375, 10.772339, 6.361328)
+
+[node name="CSGBox3D14" type="CSGBox3D" parent="NavigationRegion3D/Interior/Architecture/Ceiling/CSGCombiner3D" unique_id=1893072741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.72027, 2.968689, -60.772522)
+operation = 2
+size = Vector3(9.8359375, 10.772339, 6.361328)
+
+[node name="CSGBox3D15" type="CSGBox3D" parent="NavigationRegion3D/Interior/Architecture/Ceiling/CSGCombiner3D" unique_id=737093138]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.457373, 2.968689, -60.772522)
+operation = 2
+size = Vector3(9.8359375, 10.772339, 6.361328)
+
+[node name="CSGBox3D16" type="CSGBox3D" parent="NavigationRegion3D/Interior/Architecture/Ceiling/CSGCombiner3D" unique_id=839902310]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.360214, 2.968689, -60.772522)
+operation = 2
+size = Vector3(9.8359375, 10.772339, 6.361328)
 
 [node name="PerimeterWalls" type="Node3D" parent="NavigationRegion3D/Interior/Architecture" unique_id=1708470134]
 
@@ -781,13 +878,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65, 0, -58)
 [node name="CartCorral_GM" parent="NavigationRegion3D/Interior/FrontStore_Checkout" unique_id=622130044 instance=ExtResource("P_CartCorral")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, -66)
 
-[node name="PushCart_Corral_1" parent="NavigationRegion3D/Interior/FrontStore_Checkout" instance=ExtResource("P_PushableCart")]
+[node name="PushCart_Corral_1" parent="NavigationRegion3D/Interior/FrontStore_Checkout" unique_id=961689578 instance=ExtResource("P_PushableCart")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 0, -60)
 
-[node name="PushCart_Corral_2" parent="NavigationRegion3D/Interior/FrontStore_Checkout" instance=ExtResource("P_PushableCart")]
+[node name="PushCart_Corral_2" parent="NavigationRegion3D/Interior/FrontStore_Checkout" unique_id=1238362388 instance=ExtResource("P_PushableCart")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, -60)
 
-[node name="PushCart_WestEntrance" parent="NavigationRegion3D/Interior/FrontStore_Checkout" instance=ExtResource("P_PushableCart")]
+[node name="PushCart_WestEntrance" parent="NavigationRegion3D/Interior/FrontStore_Checkout" unique_id=2019083119 instance=ExtResource("P_PushableCart")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -60)
 
 [node name="StorefrontEntrance" parent="NavigationRegion3D/Interior/FrontStore_Checkout" unique_id=1644580235 instance=ExtResource("P_Storefront")]
